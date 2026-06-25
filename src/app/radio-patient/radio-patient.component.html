@@ -1,0 +1,265 @@
+<!-- radio-patient.component.html -->
+<div class="container-fluid py-4">
+
+  <div class="d-flex align-items-center mb-4">
+    <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+         style="width:48px;height:48px;background:linear-gradient(135deg,#0d6efd,#6ea8fe)">
+      <i class="bi bi-lungs text-white fs-5"></i>
+    </div>
+    <div>
+      <h4 class="mb-0 fw-bold">Mes Examens Radiologiques</h4>
+      <small class="text-muted">Consultez et gérez vos demandes d'imagerie médicale</small>
+    </div>
+  </div>
+
+  <!-- Message -->
+  <div *ngIf="message" class="alert"
+       [ngClass]="{'alert-success': messageType==='success', 'alert-danger': messageType==='error', 'alert-info': messageType==='info'}"
+       role="alert">
+    {{ message }}
+  </div>
+
+  <!-- Statistiques rapides -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="card border-0 text-center py-3" style="background:#eef2ff">
+        <div class="fs-2 fw-bold text-primary">{{ demandes.length }}</div>
+        <div class="text-muted small">Total</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card border-0 text-center py-3" style="background:#fff8e6">
+        <div class="fs-2 fw-bold text-warning">{{ demandesEnCours.length }}</div>
+        <div class="text-muted small">En cours</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card border-0 text-center py-3" style="background:#ecfdf5">
+        <div class="fs-2 fw-bold text-success">{{ demandesTerminees.length }}</div>
+        <div class="text-muted small">Résultats disponibles</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="btn-group mb-3">
+    <button class="btn" [ngClass]="filtre==='tous' ? 'btn-primary' : 'btn-outline-primary'"
+            (click)="filtre='tous'">Tous</button>
+    <button class="btn" [ngClass]="filtre==='en_cours' ? 'btn-warning' : 'btn-outline-warning'"
+            (click)="filtre='en_cours'">En cours</button>
+    <button class="btn" [ngClass]="filtre==='terminees' ? 'btn-success' : 'btn-outline-success'"
+            (click)="filtre='terminees'">Résultats reçus</button>
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <div class="mt-2 text-muted">Chargement...</div>
+  </div>
+
+  <!-- Liste vide -->
+  <div *ngIf="!loading && getFiltrees().length === 0" class="text-center py-5 text-muted">
+    <i class="bi bi-file-earmark-x fs-1 d-block mb-3 opacity-25"></i>
+    Aucune demande de radiologie pour le moment.
+  </div>
+
+  <!-- Cartes des demandes -->
+  <div class="row g-3" *ngIf="!loading">
+    <div class="col-md-6 col-xl-4" *ngFor="let d of getFiltrees()">
+      <div class="card h-100 border-0 shadow-sm"
+           [ngStyle]="{'border-left': d.priorite === 'URGENT' ? '4px solid #dc3545' : '4px solid #0d6efd'}">
+        <div class="card-body">
+
+          <!-- En-tête carte -->
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h6 class="fw-bold mb-1">{{ d.typeRadio }}</h6>
+              <small class="text-muted">Dr. {{ d.medecin?.prenom }} {{ d.medecin?.nom }}</small>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-1">
+              <span [ngClass]="getStatutBadgeClass(d.statut)">{{ getStatutLabel(d.statut) }}</span>
+              <span *ngIf="d.priorite === 'URGENT'" class="badge bg-danger">⚠ URGENT</span>
+            </div>
+          </div>
+
+          <div class="text-muted small mb-3">
+            <i class="bi bi-calendar3 me-1"></i>
+            {{ d.dateCreation | date:'dd/MM/yyyy' }}
+          </div>
+
+          <!-- Instructions -->
+          <div *ngIf="d.instructions" class="alert alert-light py-2 small mb-3">
+            <i class="bi bi-info-circle me-1"></i>{{ d.instructions }}
+          </div>
+
+          <!-- Résultat du labo -->
+          <div *ngIf="d.resultat" class="alert alert-success py-2 small mb-3">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            Résultat disponible : <strong>{{ d.resultat.nomFichierOriginal }}</strong>
+            <br>
+            <span class="text-muted">
+              Reçu le {{ d.resultat.dateUpload | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+            <div *ngIf="d.resultat.commentaire" class="mt-1">
+              <i class="bi bi-chat-left-text me-1"></i>{{ d.resultat.commentaire }}
+            </div>
+            <div *ngIf="d.resultat.statut === 'SENT_TO_MEDECIN'" class="mt-1 text-primary">
+              <i class="bi bi-send-check me-1"></i>Envoyé à votre médecin
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex flex-wrap gap-2 mt-auto">
+
+            <!-- Télécharger l'ordonnance PDF -->
+            <button class="btn btn-outline-primary btn-sm"
+                    (click)="telechargerOrdonnance(d)"
+                    [disabled]="loadingAction[d.id]"
+                    title="Télécharger l'ordonnance de radio (PDF)">
+              <span *ngIf="loadingAction[d.id]" class="spinner-border spinner-border-sm"></span>
+              <i *ngIf="!loadingAction[d.id]" class="bi bi-file-earmark-pdf"></i>
+              Ordonnance
+            </button>
+
+            <!-- Voir détails -->
+            <button class="btn btn-outline-secondary btn-sm" (click)="voirDetails(d)">
+              <i class="bi bi-eye"></i>
+            </button>
+
+            <!-- Prévisualiser résultat -->
+            <button *ngIf="d.resultat" class="btn btn-outline-info btn-sm"
+                    (click)="previsualiserResultat(d)"
+                    [disabled]="loadingAction[d.id]"
+                    title="Prévisualiser le résultat">
+              <i class="bi bi-eye-fill"></i> Voir résultat
+            </button>
+
+            <!-- Télécharger résultat -->
+            <button *ngIf="d.resultat" class="btn btn-outline-success btn-sm"
+                    (click)="telechargerResultat(d)"
+                    [disabled]="loadingAction[d.id]"
+                    title="Télécharger le résultat">
+              <i class="bi bi-download"></i>
+            </button>
+
+            <!-- Envoyer au médecin -->
+            <button *ngIf="d.resultat && d.resultat.statut !== 'SENT_TO_MEDECIN'"
+                    class="btn btn-success btn-sm"
+                    (click)="envoyerAuMedecin(d)"
+                    [disabled]="loadingAction[d.id]"
+                    title="Envoyer le résultat à votre médecin">
+              <i class="bi bi-send"></i> Envoyer au médecin
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ Modal Détails ══ -->
+<div class="modal fade show d-block" *ngIf="showModal"
+     style="background:rgba(0,0,0,0.5)" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="bi bi-file-medical me-2"></i>
+          {{ demandeSelectionnee?.typeRadio }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="fermerModal()"></button>
+      </div>
+      <div class="modal-body" *ngIf="demandeSelectionnee">
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card bg-light border-0 p-3">
+              <small class="text-muted fw-bold mb-2">MÉDECIN PRESCRIPTEUR</small>
+              <div>Dr. {{ demandeSelectionnee.medecin?.prenom }} {{ demandeSelectionnee.medecin?.nom }}</div>
+              <div class="text-muted small">{{ demandeSelectionnee.medecin?.specialite }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card bg-light border-0 p-3">
+              <small class="text-muted fw-bold mb-2">INFORMATIONS</small>
+              <div>Date : {{ demandeSelectionnee.dateCreation | date:'dd/MM/yyyy HH:mm' }}</div>
+              <div class="mt-1">
+                <span [ngClass]="getStatutBadgeClass(demandeSelectionnee.statut)">
+                  {{ getStatutLabel(demandeSelectionnee.statut) }}
+                </span>
+                <span *ngIf="demandeSelectionnee.priorite === 'URGENT'"
+                      class="badge bg-danger ms-1">URGENT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3" *ngIf="demandeSelectionnee.instructions">
+          <h6 class="fw-bold">Instructions :</h6>
+          <p class="bg-light p-3 rounded">{{ demandeSelectionnee.instructions }}</p>
+        </div>
+
+        <div class="mt-3" *ngIf="demandeSelectionnee.laboratoire">
+          <h6 class="fw-bold">Laboratoire :</h6>
+          <p class="mb-0">{{ demandeSelectionnee.laboratoire.nom }}</p>
+          <p class="text-muted small">{{ demandeSelectionnee.laboratoire.adresse }}</p>
+        </div>
+
+        <div class="mt-3" *ngIf="demandeSelectionnee.resultat">
+          <h6 class="fw-bold text-success">Résultat du laboratoire :</h6>
+          <div class="border rounded p-3">
+            <div><strong>Fichier :</strong> {{ demandeSelectionnee.resultat.nomFichierOriginal }}</div>
+            <div *ngIf="demandeSelectionnee.resultat.commentaire" class="mt-2">
+              <strong>Commentaire :</strong> {{ demandeSelectionnee.resultat.commentaire }}
+            </div>
+            <div class="mt-2">
+              <strong>Date :</strong> {{ demandeSelectionnee.resultat.dateUpload | date:'dd/MM/yyyy HH:mm' }}
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" (click)="fermerModal()">Fermer</button>
+        <button class="btn btn-primary" (click)="telechargerOrdonnance(demandeSelectionnee!)">
+          <i class="bi bi-download me-1"></i>Télécharger l'ordonnance
+        </button>
+<!-- Choisir laboratoire -->
+<div class="laboratoire-selector mt-2"
+     *ngIf="demandeSelectionnee && !demandeSelectionnee.laboratoire">
+
+  <label class="form-label small fw-semibold text-muted">
+    <i class="bi bi-hospital me-1"></i>Assigner un laboratoire
+  </label>
+
+  <!-- ✅ Guard : laboratoires chargés -->
+  <div *ngIf="laboratoires.length > 0; else laboVide">
+    <select class="form-select form-select-sm"
+            #laboratoireSelect
+            (change)="assignerLabo(demandeSelectionnee, +laboratoireSelect.value)">
+      <option value="">-- Choisir un laboratoire --</option>
+     <option *ngFor="let labo of laboratoires" [value]="labo.id">
+  {{ labo.nom }} — {{ labo.adresse }}
+</option>
+    </select>
+  </div>
+
+  <!-- ✅ Fallback si liste vide -->
+  <ng-template #laboVide>
+    <div class="text-muted small fst-italic">
+      <i class="bi bi-exclamation-circle me-1"></i>
+      Aucun laboratoire disponible
+    </div>
+  </ng-template>
+
+</div>
+        <button *ngIf="demandeSelectionnee?.resultat"
+                class="btn btn-success" (click)="telechargerResultat(demandeSelectionnee!)">
+          <i class="bi bi-download me-1"></i>Télécharger le résultat
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

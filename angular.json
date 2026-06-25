@@ -25,9 +25,16 @@
               "src/assets"
             ],
             "styles": [
-              "src/styles.css"
+              "src/assets/css/style.css",
+              "src/assets/css/fontawesome.min.css",
+              "src/assets/css/app.min.css"
             ],
-            "scripts": []
+            "scripts": [
+  "src/assets/js/vendor/jquery-3.7.1.min.js",
+  "src/assets/js/bootstrap.bundle.min.js",
+  "src/assets/js/main.js",
+  "src/assets/js/app.min.js"
+]
           },
           "configurations": {
             "production": {
@@ -43,7 +50,8 @@
                   "maximumError": "4kb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": true
             },
             "development": {
               "buildOptimizer": false,
@@ -86,13 +94,26 @@
               "src/favicon.ico",
               "src/assets"
             ],
-            "styles": [
-              "src/styles.css"
-            ],
-            "scripts": []
+     "styles": [
+  "src/assets/css/bootstrap.min.css",
+  "src/assets/css/fontawesome.min.css",
+  "src/assets/css/style.css",
+  "src/assets/css/app.min.css"
+],
+"scripts": [
+  "src/assets/js/vendor/jquery-3.7.1.min.js",
+  "src/assets/js/bootstrap.bundle.min.js",
+  "src/assets/js/main.js",
+  "src/assets/js/app.min.js"
+]
+
+
           }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "9fb4a2ad-7af1-4dad-8b69-7cb3ac4b70e4"
   }
 }

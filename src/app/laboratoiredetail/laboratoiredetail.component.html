@@ -1,0 +1,119 @@
+<app-header></app-header>
+
+<div class="breadcumb-wrapper" 
+    style="background-image: url('assets/img/medecin1.jpg');
+            background-size: cover; 
+            background-position: center;">
+  <div class="container">
+    <div class="breadcumb-content">
+      <h1 class="breadcumb-title">Profil du laboratoire</h1>
+      <ul class="breadcumb-menu">
+        <li><a href="home">Accueil</a></li>
+        <li><a href="listlaboratoire">Nos Laboratoires</a></li>
+        <li> {{ Laboratoire.nom }} </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<section class="space">
+  <div class="container">
+    <div class="team-details">
+      <div class="row gy-4">
+
+        <!-- COLONNE PRINCIPALE (8/12) -->
+        <div class="col-xl-8">
+          <div class="row">
+
+            <!-- Photo et Signature -->
+          
+
+            <!-- Informations Principales -->
+            <!-- Informations Principales -->
+<div class="col-lg-7">
+  <div class="team-about">
+
+    <!-- 🔄 Loading -->
+    <div class="text-center" *ngIf="loading">
+      <p>Chargement en cours...</p>
+    </div>
+
+    <!-- ❌ Erreur -->
+    <div class="text-center" *ngIf="!loading && error">
+      <p>Une erreur est survenue lors du chargement du laboratoire.</p>
+      <a routerLink="/listlaboratoire" class="th-btn mt-3">Retour à la liste</a>
+    </div>
+
+    <!-- ✅ Laboratoire trouvé -->
+      <div *ngIf="!loading && !error && Laboratoire">
+<div class="box-img" *ngIf="Laboratoire">
+  <img [src]="'assets/images/upload/' + Laboratoire.image" 
+       [alt]="'Dr. ' + Laboratoire.nom ">
+</div>
+          
+      <h3 class="team-about_title">laboratoire. {{ Laboratoire.nom }} </h3>
+      <p class="team-about_desig">{{ Laboratoire.adresse }}</p>
+
+      <p class="team-about_text">
+        <i class="fal fa-envelope me-2"></i><strong>telephone :</strong> {{ Laboratoire.telephone}}
+      </p>
+      <p class="team-about_text">
+        <i class="fal fa-phone me-2"></i><strong>Email :</strong> {{ Laboratoire.email }}
+      </p>
+
+     
+
+      <!-- QR Code -->
+      <div *ngIf="qrDATA && Laboratoire" class="mt-3">
+        <qrcode [qrdata]="qrDATA" [width]="140" [errorCorrectionLevel]="'M'"></qrcode>
+      </div>
+
+      <!-- Boutons -->
+      <!-- Boutons -->
+<div class="mt-4" style="display:flex; gap:12px; flex-wrap:wrap;">
+
+  <!-- 🟢 Prendre Rendez-vous -->
+ 
+  <div *ngIf="showAuthError"
+     class="alert alert-warning mt-2" role="alert">
+  <i class="fa-solid fa-triangle-exclamation me-2"></i>
+  Veuillez vous connecter (patient non authentifié).
+</div>
+
+<button class="th-btn" (click)="allerloginpatient()">
+  demender des tests <i class="fa-light fa-calendar-check ms-2"></i>
+</button>
+
+
+
+  <!-- Retour -->
+  <a routerLink="/listlaboratoire" class="th-btn style2">
+    Retour À La Liste
+  </a>
+
+</div>
+
+    </div>
+  </div>
+</div>
+          </div>
+
+         
+
+        
+
+         
+
+        </div>
+        <!-- FIN COLONNE PRINCIPALE -->
+
+        <!-- COLONNE SIDEBAR (4/12) -->
+        
+        <!-- FIN SIDEBAR -->
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-footer></app-footer>

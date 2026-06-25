@@ -1,0 +1,40 @@
+<div class="floral-wrap">
+  <span class="floral-corner fc-tl">✿❀</span>
+  <span class="floral-corner fc-tr">❀✿</span>
+  <span class="floral-corner fc-bl">❀✾</span>
+  <span class="floral-corner fc-br">✾❀</span>
+
+  <div class="petal-row">✿ ❀ ✿ ❀ ✿</div>
+  <h3 class="floral-title">Créer une analyse</h3>
+  <div class="floral-divider"><span></span>❀<span></span></div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="floral-field">
+      <label class="floral-label"><span class="heart">♡</span> Patient</label>
+      <div class="select-wrap">
+        <select class="floral-select" formControlName="patientId">
+          <option value="" disabled selected>Choisissez un patient…</option>
+          <option *ngFor="let p of patients" [value]="p.id">
+            {{ p.nom }} {{ p.prenom }} (ID: {{ p.id }})
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="floral-field">
+      <label class="floral-label"><span class="heart">♡</span> Test demandé (Médecin)</label>
+      <textarea class="floral-textarea" formControlName="testMedecin"
+        placeholder="Entrer le test demandé…" rows="4"></textarea>
+    </div>
+    <button class="floral-btn" type="submit" [disabled]="form.invalid">
+      ✦ Créer ✦
+    </button>
+<button class="floral-btn floral-btn--back" type="button" routerLink="/liste-patient">
+        ← Retour à la liste
+      </button>
+    
+  </form>
+
+  <div class="floral-message" [class.success]="success">{{ message }}</div>
+  <div class="petal-row" style="margin-top:1rem;margin-bottom:0">✿ ❀ ✿ ❀ ✿</div>
+</div>

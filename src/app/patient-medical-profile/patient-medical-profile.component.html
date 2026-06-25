@@ -1,0 +1,266 @@
+<div class="profile-wrap">
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="profile-header">
+    <div class="avatar-ring">
+      <span>{{ getInitials() }}</span>
+    </div>
+
+     <img class="profile-avatar"
+                 [src]="'assets/images/upload/' + userDetailsPatient.image + '?t=' + imageTimestamp"
+                 alt="photo profil">
+    <div class="header-info">
+      <h2>{{ patient.nom || 'Mon Profil Médical' }}</h2>
+      <p>{{ lastSaved ? 'Dernière mise à jour : ' + lastSaved : 'Aucune donnée enregistrée' }}</p>
+    </div>                 
+    <span class="status-badge" *ngIf="profileSaved">
+      ✓ Profil complet
+    </span>
+    <div class="card mb-4 mb-xl-0">
+                                            <div class="card-header">
+                                                <strong>Photo de Profil</strong>
+                                            </div>
+                                            <div class="card-body text-center">
+                                                <!-- Current Profile Picture -->
+                                                <div class="profile-image-container mb-3">
+                                                    <img class="img-account-profile rounded-circle mb-2"
+                                                        [src]="previewImage ? previewImage : ('assets/images/upload/' + userDetailsPatient.image + '?t=' + imageTimestamp)"
+                                                        alt="Profile Picture"
+                                                        style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #e3e6f0;">
+                                                </div>
+
+                                               
+
+                                                <!-- File Input (Hidden) -->
+                                                <input type="file" #fileInput (change)="onFileSelected($event)"
+                                                    accept="image/jpeg,image/png" style="display: none;">
+
+                                                <!-- Upload Button -->
+                                                <button class="btn btn-primary btn-sm me-2" type="button"
+                                                    (click)="fileInput.click()" [disabled]="isUploadingPhoto">
+                                                    <i class="fa fa-upload"></i>
+                                                    {{ isUploadingPhoto ? 'Chargement...' : 'Choisir une image' }}
+                                                </button>
+
+                                                <!-- Confirm Upload Button (Only shows when file selected) -->
+                                                <button class="btn btn-success btn-sm" type="button"
+                                                    (click)="uploadPhoto()"
+                                                    [disabled]="!selectedFile || isUploadingPhoto" *ngIf="selectedFile">
+                                                    <i class="fa fa-check"></i>
+                                                    {{ isUploadingPhoto ? 'Upload en cours...' : 'Confirmer' }}
+                                                </button>
+
+                                                <!-- Cancel Button (Only shows when file selected) -->
+                                                <button class="btn btn-secondary btn-sm" type="button"
+                                                    (click)="selectedFile = null; previewImage = null"
+                                                    *ngIf="selectedFile && !isUploadingPhoto">
+                                                    <i class="fa fa-times"></i>
+                                                    Annuler
+                                                </button>
+                                            </div>
+                                        </div>
+  </div>
+
+  <!-- ═══ SUCCESS MESSAGE ═══ -->
+  <div class="success-bar" *ngIf="successMessage">
+    ✓ {{ successMessage }}
+  </div>
+
+  <!-- ═══ DONNÉES VITALES ═══ -->
+  <p class="section-title">Données vitales</p>
+  <div class="metrics-grid">
+
+    <div class="blood-card">
+      <div class="blood-label">Groupe sanguin</div>
+      <div class="blood-value">{{ patient.groupeSanguin || '—' }}</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">Taille</div>
+      <div class="metric-value">
+        {{ patient.taille ? patient.taille + ' cm' : '—' }}
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">Poids</div>
+      <div class="metric-value">
+        {{ patient.poids ? patient.poids + ' kg' : '—' }}
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">IMC</div>
+      <div class="metric-value" [ngClass]="getIMCClass()">
+        {{ getIMC() || '—' }}
+      </div>
+      <div class="metric-sub">{{ getIMCLabel() }}</div>
+    </div>
+
+  </div>
+
+  <!-- ═══ CONDITIONS ═══ -->
+  <p class="section-title">Conditions médicales</p>
+  <div class="info-grid">
+
+    <div class="info-card">
+      <div class="info-card-label">Diabète</div>
+      <span *ngIf="patient.diabete === true"  class="chip chip-yes">Oui</span>
+      <span *ngIf="patient.diabete === false" class="chip chip-no">Non</span>
+      <span *ngIf="patient.diabete === null || patient.diabete === undefined"
+            class="info-card-empty">Non renseigné</span>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-label">Hypertension</div>
+      <span *ngIf="patient.tension === true"  class="chip chip-yes">Oui</span>
+      <span *ngIf="patient.tension === false" class="chip chip-no">Non</span>
+      <span *ngIf="patient.tension === null || patient.tension === undefined"
+            class="info-card-empty">Non renseigné</span>
+    </div>
+
+  </div>
+
+  <!-- ═══ ALLERGIES & TRAITEMENTS ═══ -->
+  <p class="section-title">Allergies & Traitements</p>
+  <div class="text-blocks">
+
+    <div class="text-block">
+      <div class="text-block-label">Allergies</div>
+      <div [class.info-card-empty]="!patient.allergies">
+        {{ patient.allergies || 'Non renseigné' }}
+      </div>
+    </div>
+
+    <div class="text-block">
+      <div class="text-block-label">Traitements en cours</div>
+      <div [class.info-card-empty]="!patient.traitements">
+        {{ patient.traitements || 'Non renseigné' }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ HISTORIQUE MÉDICAL ═══ -->
+  <p class="section-title">Historique médical</p>
+  <div class="text-blocks">
+
+    <div class="text-block">
+      <div class="text-block-label">Opérations médicales</div>
+      <div [class.info-card-empty]="!patient.operationsMedicales">
+        {{ patient.operationsMedicales || 'Non renseigné' }}
+      </div>
+    </div>
+
+    <div class="text-block">
+      <div class="text-block-label">Vaccins</div>
+      <div [class.info-card-empty]="!patient.vaccins">
+        {{ patient.vaccins || 'Non renseigné' }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ FORMULAIRE ═══ -->
+  <div class="form-section">
+    <h3>Modifier mon profil</h3>
+
+    <div class="form-row">
+
+      <div class="field">
+        <label class="form-label">Groupe sanguin</label>
+        <select class="form-select" [(ngModel)]="patient.groupeSanguin">
+          <option value="">Choisir</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="form-label">Allergies</label>
+        <input type="text" class="form-control"
+               placeholder="Ex: Pénicilline, pollen..."
+               [(ngModel)]="patient.allergies">
+      </div>
+
+    </div>
+
+    <div class="form-row">
+
+      <div class="field">
+        <label class="form-label">Poids (kg)</label>
+        <input type="number" class="form-control"
+               placeholder="Ex: 70"
+               [(ngModel)]="patient.poids">
+      </div>
+
+      <div class="field">
+        <label class="form-label">Taille (cm)</label>
+        <input type="number" class="form-control"
+               placeholder="Ex: 175"
+               [(ngModel)]="patient.taille">
+      </div>
+
+    </div>
+
+    <div class="form-row">
+
+      <div class="field">
+        <label class="form-label d-block">Diabète</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" [value]="true"  [(ngModel)]="patient.diabete" name="diabete"> Oui
+          </label>
+          <label>
+            <input type="radio" [value]="false" [(ngModel)]="patient.diabete" name="diabete"> Non
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="form-label d-block">Hypertension</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" [value]="true"  [(ngModel)]="patient.tension" name="tension"> Oui
+          </label>
+          <label>
+            <input type="radio" [value]="false" [(ngModel)]="patient.tension" name="tension"> Non
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="field mb-3">
+      <label class="form-label">Traitements en cours</label>
+      <textarea class="form-control" rows="3"
+                placeholder="Listez vos traitements..."
+                [(ngModel)]="patient.traitements"></textarea>
+    </div>
+
+    <div class="field mb-3">
+      <label class="form-label">Opérations médicales</label>
+      <textarea class="form-control" rows="3"
+                placeholder="Ex: Appendicite 2018..."
+                [(ngModel)]="patient.operationsMedicales"></textarea>
+    </div>
+
+    <div class="field mb-3">
+      <label class="form-label">Vaccins</label>
+      <textarea class="form-control" rows="3"
+                placeholder="Ex: COVID-19, Grippe..."
+                [(ngModel)]="patient.vaccins"></textarea>
+    </div>
+
+    <button class="save-btn"
+            (click)="saveMedicalProfile()"
+            [disabled]="loading">
+      <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+      Enregistrer le profil
+    </button>
+
+  </div>
+
+</div>

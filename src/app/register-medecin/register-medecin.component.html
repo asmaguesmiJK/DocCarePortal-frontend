@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscription Médecin</title>
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <div class="auth-wrapper">
+      <div class="auth-form-container">
+        <div class="auth-form-header text-center">
+          <h3>Inscription Médecin</h3>
+          <p>Créez votre compte médecin</p>
+        </div>
+
+        <form class="login-form" (ngSubmit)="addNewMedecin()" [formGroup]="medecinForm">
+
+          <!-- NOM -->
+          <div class="login-form__group">
+            <label class="login-form__label">Nom</label>
+            <input type="text" class="login-form__input" formControlName="nom" placeholder="Entrez votre nom">
+          </div>
+
+          <!-- PRÉNOM -->
+          <div class="login-form__group">
+            <label class="login-form__label">Prénom</label>
+            <input type="text" class="login-form__input" formControlName="prenom" placeholder="Entrez votre prénom">
+          </div>
+
+          <!-- EMAIL -->
+          <div class="login-form__group">
+            <label class="login-form__label">Adresse Email</label>
+            <input type="email" class="login-form__input" formControlName="email" placeholder="exemple@gmail.com">
+          </div>
+
+          <!-- MOT DE PASSE -->
+          <div class="login-form__group">
+            <label class="login-form__label">Mot de passe</label>
+            <input type="password" class="login-form__input" formControlName="mdp" placeholder="Mot de passe">
+          </div>
+
+          <!-- CONFIRMER MOT DE PASSE -->
+          
+
+          <!-- TÉLÉPHONE -->
+          <div class="login-form__group">
+            <label class="login-form__label">Téléphone</label>
+            <input type="text" class="login-form__input" formControlName="telephone" placeholder="Entrez votre téléphone">
+          </div>
+
+          <!-- SPÉCIALITÉ -->
+          <div class="login-form__group">
+            <label class="login-form__label">Spécialité</label>
+            <input type="text" class="login-form__input" formControlName="specialite" placeholder="Entrez votre spécialité">
+          </div>
+<!-- Signature Pad -->
+                                <div class="form-group col-md-12 mb-4">
+                                    <label style="display: block; margin-bottom: 10px; font-weight: bold;">Signature :</label>
+                                    <div style="border: 1px solid #ced4da; border-radius: 4px; background-color: #fff; width: 100%; max-width: 500px; overflow: hidden;">
+                                      <canvas #signaturePadCanvas width="500" height="200" style="touch-action: none;"></canvas>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-danger mt-2" (click)="clearSignature()">Effacer la signature</button>
+                                </div>
+
+          <!-- BUTTON -->
+          <button type="submit" class="login-btn login-btn--primary login-btn--block" >
+            S'inscrire
+          </button>
+
+          <div class="login-footer">
+            <p>
+              Vous avez déjà un compte ?
+              <a routerLink="/login-medecin" class="login-link">
+                Connectez-vous ici
+              </a>
+            </p>
+          </div>
+
+        </form>
+      </div>
+    </div>
+<div class="pharmacy-illustration">
+   <img src="assets/img/register-medecin.jpg" alt="Médecin">
+  </div>
+  </div>
+</body>
+</html>

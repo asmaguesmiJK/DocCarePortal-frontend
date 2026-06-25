@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscription Assurance</title>
+</head>
+
+<body >
+  <div class="wrapper">
+
+    <div class="auth-wrapper">
+  <div class="auth-form-container">
+    <div class="auth-form-header">
+      <h3>Inscription Assurance</h3>
+      <p>Créez votre compte assurance</p>
+    </div>
+
+        <form class="login-form" (ngSubmit)="addNewAssurance()" [formGroup]="assuranceForm">
+
+          <!-- NOM -->
+          <div class="login-form__group">
+            <label class="login-form__label">Nom de l'assurance</label>
+            <input type="text" class="login-form__input" formControlName="nom" placeholder="Entrez le nom">
+          </div>
+
+          <!-- TYPE CONTRAT -->
+          <div class="login-form__group">
+            <label class="login-form__label">Type de contrat</label>
+            <input type="text" class="login-form__input" formControlName="typeContrat" placeholder="Entrez le type de contrat">
+          </div>
+
+          <!-- EMAIL -->
+          <div class="login-form__group">
+            <label class="login-form__label">Adresse Email</label>
+            <input type="email" class="login-form__input" formControlName="email" placeholder="exemple@gmail.com">
+          </div>
+
+          <!-- MOT DE PASSE -->
+          <div class="login-form__group">
+            <label class="login-form__label">Mot de passe</label>
+            <input type="password" class="login-form__input" formControlName="mdp" placeholder="Mot de passe">
+          </div>
+
+          <!-- CONFIRMER MOT DE PASSE -->
+         
+
+          <!-- PLAFOND COUVERTURE -->
+          <div class="login-form__group">
+            <label class="login-form__label">Plafond de couverture</label>
+            <input type="text" class="login-form__input" formControlName="plafondCouverture" placeholder="Ex: 10000.50">
+          </div>
+
+          <!-- BUTTON -->
+          <button type="submit" class="login-btn login-btn--primary login-btn--block" >
+            S'inscrire
+          </button>
+
+          <div class="login-footer">
+            <p>
+              Vous avez déjà un compte ?
+              <a routerLink="/login-assurance" class="login-link">
+                Connectez-vous ici
+              </a>
+            </p>
+          </div>
+
+        </form>
+      </div>
+    </div>
+<div class="pharmacy-illustration">
+   <img src="assets/img/register-assurance.jpg" alt="Pharmacie">
+  </div>
+  </div>
+</body>
+</html>

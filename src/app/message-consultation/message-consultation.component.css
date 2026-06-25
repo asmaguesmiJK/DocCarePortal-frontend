@@ -1,0 +1,1024 @@
+/* =============================================
+   Chat Consultation — Floral Blue Theme
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+
+/* ══════════════════════════════════════════════
+   VARIABLES & BASE
+   ══════════════════════════════════════════════ */
+
+:root {
+  --blue-deep:    #042c53;
+  --blue-mid:     #0c447c;
+  --blue-main:    #185fa5;
+  --blue-light:   #378add;
+  --blue-pale:    #b5d4f4;
+  --blue-wash:    #1384ee;
+  --blue-bg:      #1470e0;
+  --text-dark:    #0c447c;
+  --text-mid:     #4a6080;
+  --text-soft:    #7090b0;
+  --green-ok:     #3b6d11;
+  --green-bg:     #4113f9;
+  --danger:       #a32d2d;
+  --warning-bg:   #700af5;
+  --warning-clr:  #856404;
+  --radius-card:  18px;
+  --radius-btn:   20px;
+  --shadow-card:  0 8px 24px rgba(55, 138, 221, 0.12);
+  --shadow-soft:  0 2px 12px rgba(55, 138, 221, 0.07);
+}
+
+/* ══════════════════════════════════════════════
+   CHAT PAGE — Container
+   ══════════════════════════════════════════════ */
+
+.chat-page {
+  font-family: 'Lora', Georgia, serif;
+  background: var(--blue-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════════════
+   FLEURS FLOTTANTES GLOBALES
+   ══════════════════════════════════════════════ */
+
+.chat-page::before {
+  content: '✿ ❀ ✾ ❀ ✿ ❀ ✾';
+  position: fixed;
+  top: 10%;
+  left: 1%;
+  font-size: 26px;
+  opacity: 0.05;
+  color: var(--blue-light);
+  letter-spacing: 10px;
+  pointer-events: none;
+  z-index: 0;
+  animation: floatFlowerChat 9s ease-in-out infinite;
+}
+
+.chat-page::after {
+  content: '❀ ✾ ✿ ❀ ✾ ✿ ❀';
+  position: fixed;
+  bottom: 15%;
+  right: 1%;
+  font-size: 26px;
+  opacity: 0.05;
+  color: var(--blue-light);
+  letter-spacing: 10px;
+  pointer-events: none;
+  z-index: 0;
+  animation: floatFlowerChat 11s ease-in-out infinite reverse;
+}
+
+@keyframes floatFlowerChat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(4deg); }
+}
+
+/* ══════════════════════════════════════════════
+   CHAT HEADER
+   ══════════════════════════════════════════════ */
+
+.chat-header {
+  background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid), var(--blue-main));
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.chat-header::before {
+  content: '✿ ❀ ✾';
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  font-size: 28px;
+  opacity: 0.14;
+  color: var(--blue-pale);
+  letter-spacing: 6px;
+  pointer-events: none;
+}
+
+.chat-header::after {
+  content: '✾ ❀ ✿';
+  position: absolute;
+  bottom: 6px;
+  right: 14px;
+  font-size: 28px;
+  opacity: 0.12;
+  color: var(--blue-pale);
+  letter-spacing: 6px;
+  pointer-events: none;
+}
+
+.chat-header button {
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  border-radius: var(--radius-btn);
+  padding: 8px 18px;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.12);
+  color: #1808f7;
+  cursor: pointer;
+  transition: all 0.2s;
+  backdrop-filter: blur(4px);
+  position: relative;
+}
+
+.chat-header button::after {
+  content: '❀';
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  font-size: 12px;
+  opacity: 0.30;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.chat-header button:hover {
+  background: rgba(255,255,255,0.22);
+  transform: translateY(-1px);
+}
+
+.chat-header button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chat-header h3 {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #3504fa;
+  margin: 0;
+  text-align: center;
+}
+
+.chat-header h3::after {
+  content: ' ❀';
+  opacity: 0.30;
+  color: var(--blue-pale);
+}
+
+.chat-header p {
+  font-size: 12px;
+  color: var(--blue-pale);
+  margin: 4px 0 0;
+  text-align: center;
+  font-style: italic;
+}
+
+.chat-header p::before {
+  content: '✾ ';
+  opacity: 0.35;
+  color: var(--blue-pale);
+}
+
+/* ══════════════════════════════════════════════
+   CHAT BODY — Messages Area
+   ══════════════════════════════════════════════ */
+
+.chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  z-index: 5;
+}
+
+/* Fleurs discrètes dans le fond du chat */
+.chat-body::before {
+  content: '❀';
+  position: absolute;
+  top: 30px;
+  left: 10px;
+  font-size: 32px;
+  opacity: 0.04;
+  color: var(--blue-light);
+  pointer-events: none;
+}
+
+.chat-body::after {
+  content: '✿';
+  position: absolute;
+  bottom: 40px;
+  right: 10px;
+  font-size: 32px;
+  opacity: 0.04;
+  color: var(--blue-light);
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════
+   EMPTY STATE
+   ══════════════════════════════════════════════ */
+
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-soft);
+  font-style: italic;
+  font-size: 15px;
+  position: relative;
+}
+
+.empty::before {
+  content: '✿ ❀ ✾ ❀ ✿';
+  display: block;
+  font-size: 32px;
+  opacity: 0.10;
+  color: var(--blue-pale);
+  letter-spacing: 10px;
+  margin-bottom: 16px;
+}
+
+.empty::after {
+  content: '❀ ✾ ❀';
+  display: block;
+  font-size: 22px;
+  opacity: 0.08;
+  color: var(--blue-pale);
+  letter-spacing: 6px;
+  margin-top: 12px;
+}
+
+/* ══════════════════════════════════════════════
+   MESSAGE ROWS
+   ══════════════════════════════════════════════ */
+
+.msg-row {
+  display: flex;
+  width: 100%;
+  position: relative;
+}
+
+.msg-row.mine {
+  justify-content: flex-end;
+}
+
+.msg-row.theirs {
+  justify-content: flex-start;
+}
+
+/* ══════════════════════════════════════════════
+   BUBBLES
+   ══════════════════════════════════════════════ */
+
+.bubble {
+  max-width: 75%;
+  padding: 14px 18px;
+  border-radius: var(--radius-card);
+  position: relative;
+  word-break: break-word;
+  animation: slideInBubble 0.25s ease;
+}
+
+@keyframes slideInBubble {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.msg-row.mine .bubble {
+  background: linear-gradient(135deg, var(--blue-main), var(--blue-light));
+  color: #250af4;
+  border-bottom-right-radius: 6px;
+  box-shadow: var(--shadow-card);
+}
+
+.msg-row.mine .bubble::before {
+  content: '❀';
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  font-size: 18px;
+  opacity: 0.18;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.msg-row.theirs .bubble {
+  background: #3306fc;
+  color: var(--text-dark);
+  border: 1.5px solid var(--blue-pale);
+  border-bottom-left-radius: 6px;
+  box-shadow: var(--shadow-soft);
+}
+
+.msg-row.theirs .bubble::before {
+  content: '✿';
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  font-size: 18px;
+  opacity: 0.14;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════
+   SENDER LABEL
+   ══════════════════════════════════════════════ */
+
+.sender {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--blue-main);
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.sender::after {
+  content: ' ❀';
+  opacity: 0.30;
+  color: var(--blue-pale);
+}
+
+/* ══════════════════════════════════════════════
+   MESSAGE TEXT
+   ══════════════════════════════════════════════ */
+
+.bubble > p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.msg-row.mine .bubble > p {
+  color: #1204de;
+}
+
+.msg-row.theirs .bubble > p {
+  color: var(--text-dark);
+}
+
+/* ══════════════════════════════════════════════
+   MEDIA — Images
+   ══════════════════════════════════════════════ */
+
+.media-img {
+  max-width: 100%;
+  max-height: 280px;
+  border-radius: 12px;
+  display: block;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+
+.media-img:hover {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-card);
+}
+
+/* Fleur sur les images */
+.media-img::after {
+  content: '❀';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 16px;
+  opacity: 0.20;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════
+   MEDIA — Videos
+   ══════════════════════════════════════════════ */
+
+.media-video {
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 12px;
+  display: block;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+/* ══════════════════════════════════════════════
+   PDF BOX
+   ══════════════════════════════════════════════ */
+
+.pdf-box {
+  background: var(--blue-wash);
+  border: 1.5px solid var(--blue-pale);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--text-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.pdf-box::before {
+  content: '✾';
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 18px;
+  opacity: 0.12;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.pdf-box button {
+  font-family: 'Lora', serif;
+  font-size: 12px;
+  border-radius: var(--radius-btn);
+  padding: 6px 16px;
+  border: 1.5px solid var(--blue-pale);
+  background: #3804d5;
+  color: var(--blue-main);
+  cursor: pointer;
+  transition: all 0.2s;
+  align-self: flex-start;
+  position: relative;
+}
+
+.pdf-box button::after {
+  content: '❀';
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  font-size: 10px;
+  opacity: 0.25;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.pdf-box button:hover {
+  background: var(--blue-wash);
+  border-color: var(--blue-light);
+}
+
+/* ══════════════════════════════════════════════
+   META (time + delete)
+   ══════════════════════════════════════════════ */
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  gap: 10px;
+  position: relative;
+}
+
+.meta span {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.msg-row.mine .meta span {
+  color: rgba(0, 13, 242, 0.8);
+}
+
+.msg-row.theirs .meta span {
+  color: var(--text-soft);
+}
+
+.meta span::before {
+  content: '✾ ';
+  opacity: 0.30;
+}
+
+.meta button {
+  background: none;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0.5;
+  padding: 2px 6px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.meta button:hover {
+  opacity: 1;
+  background: rgba(0,0,0,0.06);
+}
+
+/* ══════════════════════════════════════════════
+   ATTACHMENT PREVIEW
+   ══════════════════════════════════════════════ */
+
+.attach-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: var(--blue-wash);
+  border-top: 1.5px dashed var(--blue-pale);
+  border-bottom: 1.5px dashed var(--blue-pale);
+  font-size: 13px;
+  color: var(--text-dark);
+  position: relative;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.attach-preview::before {
+  content: '✿';
+  position: absolute;
+  top: -8px;
+  left: 20px;
+  font-size: 22px;
+  opacity: 0.12;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.attach-preview::after {
+  content: '❀';
+  position: absolute;
+  bottom: -8px;
+  right: 30px;
+  font-size: 20px;
+  opacity: 0.10;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.attach-preview span {
+  font-weight: 600;
+  color: var(--blue-main);
+  position: relative;
+}
+
+.attach-preview span::before {
+  content: '✾ ';
+  opacity: 0.30;
+  color: var(--blue-pale);
+}
+
+.attach-preview button {
+  background: var(--danger);
+  color: #041feb;
+  border: none;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attach-preview button:hover {
+  opacity: 0.8;
+}
+
+/* ══════════════════════════════════════════════
+   CHAT INPUT BAR
+   ══════════════════════════════════════════════ */
+
+.chat-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px 16px 18px;
+  background: #5c5cad;
+  border-top: 1.5px solid var(--blue-pale);
+  position: relative;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.chat-input::before {
+  content: '✿ ❀ ✾';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 18px;
+  opacity: 0.10;
+  color: var(--blue-pale);
+  letter-spacing: 4px;
+  pointer-events: none;
+}
+
+.chat-input::after {
+  content: '❀ ✾ ✿';
+  position: absolute;
+  bottom: 4px;
+  right: 20px;
+  font-size: 16px;
+  opacity: 0.08;
+  color: var(--blue-pale);
+  letter-spacing: 3px;
+  pointer-events: none;
+}
+
+.chat-input button {
+  font-family: 'Lora', serif;
+  font-size: 13px;
+  border-radius: var(--radius-btn);
+  padding: 10px 20px;
+  border: 1.5px solid var(--blue-pale);
+  background: #fff;
+  color: var(--blue-main);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.chat-input button::after {
+  content: '❀';
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  font-size: 10px;
+  opacity: 0.25;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.chat-input button:first-child {
+  font-size: 18px;
+  padding: 10px 14px;
+  border-radius: 50%;
+}
+
+.chat-input button:last-child {
+  background: linear-gradient(135deg, var(--blue-main), var(--blue-light));
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.chat-input button:last-child::after {
+  content: '✿';
+  opacity: 0.30;
+}
+
+.chat-input button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+}
+
+.chat-input button:last-child:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.chat-input button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ══════════════════════════════════════════════
+   TEXTAREA
+   ══════════════════════════════════════════════ */
+
+.chat-input textarea {
+  flex: 1;
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--blue-pale);
+  padding: 12px 16px;
+  resize: none;
+  min-height: 44px;
+  max-height: 120px;
+  outline: none;
+  color: var(--text-dark);
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+
+.chat-input textarea:focus {
+  border-color: var(--blue-main);
+  box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.12);
+}
+
+.chat-input textarea::placeholder {
+  color: #a0b4cc;
+  font-style: italic;
+}
+
+.chat-input textarea:disabled {
+  background: var(--blue-bg);
+  opacity: 0.6;
+}
+
+/* ══════════════════════════════════════════════
+   SCROLLBAR STYLING
+   ══════════════════════════════════════════════ */
+
+.chat-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-body::-webkit-scrollbar-thumb {
+  background: var(--blue-pale);
+  border-radius: 10px;
+}
+
+.chat-body::-webkit-scrollbar-thumb:hover {
+  background: var(--blue-light);
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════ */
+
+@media (max-width: 600px) {
+  .bubble {
+    max-width: 85%;
+    padding: 12px 14px;
+  }
+
+  .chat-header h3 {
+    font-size: 1.3rem;
+  }
+
+  .chat-input {
+    padding: 10px 12px 14px;
+    gap: 8px;
+  }
+
+  .chat-input button {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .chat-input button:first-child {
+    font-size: 16px;
+    padding: 8px 12px;
+  }
+
+  .media-img,
+  .media-video {
+    max-height: 200px;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   FLEURS SUPPLÉMENTAIRES — More and more fleur
+   ══════════════════════════════════════════════ */
+
+/* Fleurs sur chaque message row */
+.msg-row::before {
+  content: '❀';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  opacity: 0.06;
+  color: var(--blue-light);
+  pointer-events: none;
+}
+
+.msg-row.mine::before {
+  right: -18px;
+}
+
+.msg-row.theirs::before {
+  left: -18px;
+}
+
+/* Fleurs sur le contenu texte des messages */
+.bubble > p::before {
+  content: '✾ ';
+  opacity: 0.15;
+  color: var(--blue-pale);
+}
+
+.msg-row.mine .bubble > p::before {
+  color: rgba(255,255,255,0.35);
+}
+
+/* Fleurs sur les légendes de média */
+.bubble div > p::before {
+  content: '❀ ';
+  opacity: 0.15;
+  color: var(--blue-pale);
+}
+
+.msg-row.mine .bubble div > p::before {
+  color: rgba(255,255,255,0.30);
+}
+
+/* Fleurs sur les conteneurs d'image et vidéo */
+.bubble div:has(> .media-img),
+.bubble div:has(> .media-video) {
+  position: relative;
+}
+
+.bubble div:has(> .media-img)::before,
+.bubble div:has(> .media-video)::before {
+  content: '✿';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 20px;
+  opacity: 0.12;
+  color: var(--blue-pale);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.msg-row.mine .bubble div:has(> .media-img)::before,
+.msg-row.mine .bubble div:has(> .media-video)::before {
+  color: rgba(255,255,255,0.25);
+}
+
+/* Fleurs sur le bouton supprimer message */
+.meta button::after {
+  content: '❀';
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-size: 8px;
+  opacity: 0.20;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+/* Fleurs sur le bouton attach */
+.chat-input button:first-child::after {
+  content: '✾';
+  font-size: 12px;
+  top: -8px;
+  right: -6px;
+}
+
+/* Fleurs flottantes supplémentaires dans le chat-body */
+.chat-body .msg-row:nth-child(3n)::after {
+  content: '✿';
+  position: absolute;
+  bottom: -4px;
+  font-size: 16px;
+  opacity: 0.05;
+  color: var(--blue-light);
+  pointer-events: none;
+}
+
+.msg-row.mine:nth-child(3n)::after {
+  right: -14px;
+}
+
+.msg-row.theirs:nth-child(3n)::after {
+  left: -14px;
+}
+
+/* Fleur sur le conteneur de vidéo */
+.media-video::after {
+  content: '❀';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 16px;
+  opacity: 0.15;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+/* Fleurs sur le bouton retour du header */
+.chat-header button:first-child::before {
+  content: '✾ ';
+  opacity: 0.30;
+  color: var(--blue-pale);
+}
+
+/* Fleur sur le bouton supprimer conversation */
+.chat-header button:last-child::before {
+  content: '❀ ';
+  opacity: 0.30;
+  color: var(--blue-pale);
+}
+
+/* Fleurs sur le titre de la div centrale du header */
+.chat-header > div {
+  position: relative;
+}
+
+.chat-header > div::before {
+  content: '✿';
+  position: absolute;
+  top: -10px;
+  left: -20px;
+  font-size: 20px;
+  opacity: 0.15;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.chat-header > div::after {
+  content: '❀';
+  position: absolute;
+  bottom: -8px;
+  right: -20px;
+  font-size: 18px;
+  opacity: 0.12;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+/* Fleurs discrètes sur les bordures des bulles */
+.msg-row.mine .bubble::after {
+  content: '✾';
+  position: absolute;
+  bottom: -6px;
+  right: 6px;
+  font-size: 14px;
+  opacity: 0.12;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+.msg-row.theirs .bubble::after {
+  content: '❀';
+  position: absolute;
+  bottom: -6px;
+  left: 6px;
+  font-size: 14px;
+  opacity: 0.10;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+/* Fleurs sur l'input textarea */
+.chat-input textarea::before {
+  content: '✿';
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 16px;
+  opacity: 0.08;
+  color: var(--blue-pale);
+  pointer-events: none;
+}
+
+/* Fleur sur le bouton envoyer quand actif */
+.chat-input button:last-child:not(:disabled)::before {
+  content: '✾ ';
+  opacity: 0.25;
+}
+
+/* Fleurs sur le file input caché (juste pour cohérence thématique) */
+input[type="file"][hidden] + .chat-page::before {
+  content: '❀';
+}
+
+/* Fleurs sur le conteneur global du chat */
+.chat-page > *:first-child {
+  position: relative;
+}
+
+/* Animation de pétales supplémentaire */
+@keyframes petalDrift {
+  0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.04; }
+  85% { opacity: 0.04; }
+  100% { transform: translateY(30px) translateX(10px) rotate(20deg); opacity: 0; }
+}
+
+/* Fleurs sur le conteneur de messages vide quand il y a des messages */
+.chat-body:not(:has(.empty))::before {
+  content: '✿ ❀ ✾ ❀ ✿';
+  top: 20px;
+  left: 8px;
+  font-size: 24px;
+  opacity: 0.03;
+  letter-spacing: 8px;
+}
+
+.chat-body:not(:has(.empty))::after {
+  content: '❀ ✾ ✿ ❀ ✾';
+  bottom: 30px;
+  right: 8px;
+  font-size: 24px;
+  opacity: 0.03;
+  letter-spacing: 8px;
+}
+
+/* ══════════════════════════════════════════════
+   FIN
+   ══════════════════════════════════════════════ */

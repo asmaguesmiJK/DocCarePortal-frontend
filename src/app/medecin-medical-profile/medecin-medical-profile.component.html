@@ -1,0 +1,300 @@
+<div class="profile-wrap">
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="profile-header">
+    <div class="avatar-ring doctor-avatar">
+      <span>{{ getInitials() }}</span>
+    </div>
+      <div class="profile-header">
+
+  <div class="avatar-ring doctor-avatar">
+    <span>{{ getInitials() }}</span>
+  </div>
+
+  <img class="profile-avatar"
+       [src]="'assets/images/upload/' + userDetailsMedecin.image + '?t=' + imageTimestamp"
+       alt="image profil">
+
+  <div class="header-info">
+    <h2>{{ medecin.nom || 'Mon Profil Médical' }} {{ medecin.prenom || '' }}</h2>
+
+    <p>
+      {{ lastSaved ? 'Dernière mise à jour : ' + lastSaved : 'Aucune donnée enregistrée' }}
+    </p>
+  </div>
+
+  <span class="status-badge" *ngIf="profileSaved">
+    ✓ Profil complet
+  </span>
+
+  <div class="card mb-4 mb-xl-0">
+
+    <div class="card-header">
+      <strong>Image de Profil</strong>
+    </div>
+
+    <div class="card-body text-center">
+
+      <!-- Current Profile Image -->
+      <div class="profile-image-container mb-3">
+
+        <img class="img-account-profile rounded-circle mb-2"
+             [src]="previewImage ? previewImage : ('assets/images/upload/' + userDetailsMedecin.image + '?t=' + imageTimestamp)"
+             alt="Profile Image"
+             style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #e3e6f0;">
+
+      </div>
+
+      <!-- File Input -->
+      <input type="file"
+             #fileInput
+             (change)="onFileSelected($event)"
+             accept="image/jpeg,image/png"
+             style="display: none;">
+
+      <!-- Upload Button -->
+      <button class="btn btn-primary btn-sm me-2"
+              type="button"
+              (click)="fileInput.click()"
+              [disabled]="isUploadingImage">
+
+        <i class="fa fa-upload"></i>
+
+        {{ isUploadingImage ? 'Chargement...' : 'Choisir une image' }}
+
+      </button>
+
+      <!-- Confirm Upload -->
+      <button class="btn btn-success btn-sm"
+              type="button"
+              (click)="uploadImage()"
+              [disabled]="!selectedFile || isUploadingImage"
+              *ngIf="selectedFile">
+
+        <i class="fa fa-check"></i>
+
+        {{ isUploadingImage ? 'Upload en cours...' : 'Confirmer' }}
+
+      </button>
+
+      <!-- Cancel -->
+      <button class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="selectedFile = null; previewImage = null"
+              *ngIf="selectedFile && !isUploadingImage">
+
+        <i class="fa fa-times"></i>
+
+        Annuler
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  </div>
+    <div class="header-info">
+      <h2>Dr. {{ medecin.nom || 'Mon Profil Médecin' }} {{ medecin.prenom || '' }}</h2>
+      <p>{{ medecin.specialite  }}</p>
+      <p class="last-saved">
+        {{ lastSaved ? 'Dernière mise à jour : ' + lastSaved : 'Aucune donnée enregistrée' }}
+      </p>
+    </div>
+    <span class="status-badge" *ngIf="profileSaved">✓ Profil complet</span>
+  </div>
+
+  <!-- ═══ SUCCESS MESSAGE ═══ -->
+  <div class="success-bar" *ngIf="successMessage">✓ {{ successMessage }}</div>
+
+  <!-- ═══ INFORMATIONS PROFESSIONNELLES ═══ -->
+  <p class="section-title">Informations professionnelles</p>
+  <div class="metrics-grid">
+
+    <div class="blood-card">
+      <div class="blood-label">Spécialité</div>
+      <div class="blood-value spec-value">{{ medecin.specialite || '—' }}</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">N° INPE</div>
+      <div class="metric-value">{{ medecin.numeroInpe || '—' }}</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">Expérience</div>
+      <div class="metric-value" [ngClass]="getExperienceClass()">
+        {{ medecin.anneesExperience ? medecin.anneesExperience + ' ans' : '—' }}
+      </div>
+      <div class="metric-sub">{{ getExperienceLabel() }}</div>
+    </div>
+
+    <div class="metric-card">
+      <div class="metric-label">Tarif / consultation</div>
+      <div class="metric-value">
+        {{ medecin.tarif ? medecin.tarif + ' DT' : '—' }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ CABINET ═══ -->
+  <p class="section-title">Cabinet & Disponibilités</p>
+  <div class="info-grid">
+
+    
+
+    <div class="info-card">
+      <div class="info-card-label">Téléphone cabinet</div>
+      <div [class.info-card-empty]="!medecin.telephone">
+        {{ medecin.telephone || 'Non renseigné' }}
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-label">Téléconsultation</div>
+      <span *ngIf="medecin.teleconsultation === true"  class="chip chip-yes">Disponible</span>
+      <span *ngIf="medecin.teleconsultation === false" class="chip chip-no">Non disponible</span>
+      <span *ngIf="medecin.teleconsultation === null || medecin.teleconsultation === undefined"
+            class="info-card-empty">Non renseigné</span>
+    </div>
+
+    <div class="info-card">
+      <div class="info-card-label">Conventionné</div>
+      <span *ngIf="medecin.conventionne === true"  class="chip chip-yes">Oui</span>
+      <span *ngIf="medecin.conventionne === false" class="chip chip-no">Non</span>
+      <span *ngIf="medecin.conventionne === null || medecin.conventionne === undefined"
+            class="info-card-empty">Non renseigné</span>
+    </div>
+
+  </div>
+
+  <!-- ═══ BIOGRAPHIE & COMPÉTENCES ═══ -->
+  <p class="section-title">Biographie & Compétences</p>
+  <div class="text-blocks">
+
+    <div class="text-block">
+      <div class="text-block-label">Biographie</div>
+      <div [class.info-card-empty]="!medecin.biographie">
+        {{ medecin.biographie || 'Non renseigné' }}
+      </div>
+    </div>
+
+    <div class="text-block">
+      <div class="text-block-label">Formations & Diplômes</div>
+      <div [class.info-card-empty]="!medecin.formations">
+        {{ medecin.formations || 'Non renseigné' }}
+      </div>
+    </div>
+
+    <div class="text-block">
+      <div class="text-block-label">Langues parlées</div>
+      <div [class.info-card-empty]="!medecin.langues">
+        {{ medecin.langues || 'Non renseigné' }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ FORMULAIRE ═══ -->
+  <div class="form-section">
+    <h3>Modifier mon profil</h3>
+
+    <div class="form-row">
+     
+
+      <div class="field">
+        <label class="form-label">N° INPE</label>
+        <input type="text" class="form-control"
+               placeholder="Ex: 12345678901"
+               [(ngModel)]="medecin.numeroInpe">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="form-label">Années d'expérience</label>
+        <input type="number" class="form-control"
+               placeholder="Ex: 10"
+               [(ngModel)]="medecin.anneesExperience">
+      </div>
+
+      <div class="field">
+        <label class="form-label">Tarif consultation (DT)</label>
+        <input type="number" class="form-control"
+               placeholder="Ex: 50"
+               [(ngModel)]="medecin.tarif">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+      
+      
+
+      <div class="field">
+        <label class="form-label">Téléphone cabinet</label>
+        <input type="text" class="form-control"
+               placeholder="Ex: +216 71 000 000"
+               [(ngModel)]="medecin.telephone">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="form-label d-block">Téléconsultation</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" [value]="true"  [(ngModel)]="medecin.teleconsultation" name="tele"> Disponible
+          </label>
+          <label>
+            <input type="radio" [value]="false" [(ngModel)]="medecin.teleconsultation" name="tele"> Non disponible
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="form-label d-block">Conventionné</label>
+        <div class="radio-group">
+          <label>
+            <input type="radio" [value]="true"  [(ngModel)]="medecin.conventionne" name="conv"> Oui
+          </label>
+          <label>
+            <input type="radio" [value]="false" [(ngModel)]="medecin.conventionne" name="conv"> Non
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field mb-3">
+      <label class="form-label">Biographie</label>
+      <textarea class="form-control" rows="3"
+                placeholder="Décrivez votre parcours..."
+                [(ngModel)]="medecin.biographie"></textarea>
+    </div>
+
+    <div class="field mb-3">
+      <label class="form-label">Formations & Diplômes</label>
+      <textarea class="form-control" rows="3"
+                placeholder="Ex: Doctorat en médecine, Faculté de Tunis 2010..."
+                [(ngModel)]="medecin.formations"></textarea>
+    </div>
+
+    <div class="field mb-3">
+      <label class="form-label">Langues parlées</label>
+      <input type="text" class="form-control"
+             placeholder="Ex: Français, Arabe, Anglais"
+             [(ngModel)]="medecin.langues">
+    </div>
+
+    <button class="save-btn"
+            (click)="saveDoctorProfile()"
+            [disabled]="loading">
+      <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+      Enregistrer le profil
+    </button>
+
+  </div>
+
+</div>

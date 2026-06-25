@@ -1,0 +1,135 @@
+<app-header></app-header>
+<div class="laboratoire-dashboard">
+
+  <!-- Stats -->
+  <div class="stats-cards">
+    <div class="stat-card total">
+      <i class="icon">🧪</i>
+      <h2>{{ analyses.length }}</h2>
+      <p>Analyses Total</p>
+    </div>
+    <div class="stat-card completed">
+      <i class="icon">✔</i>
+      <h2>{{ getCompletedAnalyses() }}</h2>
+      <p>Analyses Terminées</p>
+    </div>
+    <div class="stat-card pending">
+      <i class="icon">⏱</i>
+      <h2>{{ getPendingAnalyses() }}</h2>
+      <p>Analyses En Attente</p>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filter-buttons">
+    <button class="btn btn-filter blue"
+      [class.active]="filterStatus === 'all'"
+      (click)="changeFilter('all')">
+      Toutes ({{ analyses.length }})
+    </button>
+    <button class="btn btn-filter green"
+      [class.active]="filterStatus === 'completed'"
+      (click)="changeFilter('completed')">
+      Terminées ({{ getCompletedAnalyses() }})
+    </button>
+    <button class="btn btn-filter orange"
+      [class.active]="filterStatus === 'pending'"
+      (click)="changeFilter('pending')">
+      En attente ({{ getPendingAnalyses() }})
+    </button>
+  </div>
+
+  <!-- Message global -->
+  <div *ngIf="message" class="global-message"
+    [ngClass]="message.includes('succès') ? 'success' : 'error'">
+    {{ message }}
+  </div>
+
+  <!-- Grille des analyses -->
+  <div class="analyses-grid">
+    <div class="card" *ngFor="let analyse of filteredAnalyses">
+
+      <div class="card-header">
+        <h4>{{ analyse.testMedecin }}</h4>
+        <span class="badge" [ngClass]="getStatusBadge(analyse)">
+          {{ getStatusText(analyse) }}
+        </span>
+      </div>
+
+      <div class="card-body">
+        <p><strong>Patient :</strong> {{ analyse.patient?.nom }} {{ analyse.patient?.prenom }}</p>
+        <p *ngIf="analyse.testLabo" class="text-success">
+          <i class="fas fa-check-circle me-1"></i>
+          PDF résultat disponible
+        </p>
+      </div>
+
+   <div class="card-actions">
+
+  <!-- CAS 1 : ce labo est accepté -->
+  <ng-container *ngIf="analyse.laboratoire && +analyse.laboratoire.id === +laboratoireId!">
+    <div *ngIf="analyse.testLabo" class="alert alert-success p-2 mb-2">
+      <i class="fas fa-check-circle me-1"></i>
+      Résultat PDF envoyé au patient
+    </div>
+    <div class="upload-zone">
+      <label class="form-label fw-bold">
+        <i class="fas fa-file-pdf me-1 text-danger"></i>
+        {{ analyse.testLabo ? 'Remplacer le PDF' : 'Envoyer le résultat (PDF)' }}
+      </label>
+      <input type="file"
+             accept="application/pdf"
+             class="form-control form-control-sm mb-2"
+             (change)="onPdfSelected($event, analyse.id)" />
+      <div *ngIf="pdfFiles.get(analyse.id)" class="text-muted small mb-2">
+        <i class="fas fa-paperclip me-1"></i>
+        {{ pdfFiles.get(analyse.id)?.name }}
+      </div>
+      <button class="btn btn-danger btn-sm w-100"
+              [disabled]="!pdfFiles.get(analyse.id)"
+              (click)="uploadPDF(analyse)">
+        <i class="fas fa-upload me-1"></i>
+        Envoyer le PDF
+      </button>
+    </div>
+  </ng-container>
+
+  <!-- CAS 2 : pas de labo assigné → soumettre devis -->
+  <ng-container *ngIf="!analyse.laboratoire">
+    <div *ngIf="aDejaUnDevis(analyse)" class="alert alert-info p-2 mb-0">
+      <i class="fas fa-clock me-1"></i>
+      Devis envoyé — en attente du choix patient
+    </div>
+    <form *ngIf="!aDejaUnDevis(analyse)"
+          [formGroup]="getDevisForm(analyse.id)"
+          (ngSubmit)="soumettreDevis(analyse)">
+      <input formControlName="prix"
+             type="number" step="0.01"
+             class="form-control form-control-sm mb-1"
+             placeholder="Prix (DT)" />
+      <input formControlName="dureeHeures"
+             type="number"
+             class="form-control form-control-sm mb-1"
+             placeholder="Durée (heures)" />
+      <textarea formControlName="remarque"
+                class="form-control form-control-sm mb-1"
+                rows="2"
+                placeholder="Remarque (optionnel)"></textarea>
+      <button type="submit"
+              class="btn btn-primary btn-sm w-100"
+              [disabled]="getDevisForm(analyse.id).invalid">
+        <i class="fas fa-paper-plane me-1"></i> Envoyer le devis
+      </button>
+    </form>
+  </ng-container>
+
+  <!-- CAS 3 : un autre labo a été choisi -->
+  <ng-container *ngIf="analyse.laboratoire && +analyse.laboratoire.id !== +laboratoireId!">
+    <span class="badge bg-danger w-100 p-2">Devis non retenu</span>
+  </ng-container>
+
+</div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,195 @@
+<app-header></app-header>
+<div class="dossier-medical-container">
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="floral-spinner">
+      <i class="fas fa-circle-notch fa-spin"></i>
+    </div>
+    <span>Chargement du dossier médical...</span>
+  </div>
+
+  <div *ngIf="!loading && patient" class="animate-fade-in">
+
+    <div class="dm-header">
+      <div class="dm-title-group">
+        <h2 class="dm-title">
+          <i class="fas fa-folder-open"></i>Dossier Médical
+        </h2>
+        <p class="dm-subtitle">Vue détaillée des informations du patient</p>
+      </div>
+      <button class="dm-btn-back" routerLink="/liste-patient">
+        <i class="fas fa-arrow-left"></i> Retour à la liste des patients
+      </button>
+    </div>
+
+    <div class="dm-info-card">
+      <div class="card-header">
+        <h5><i class="fas fa-user-circle"></i>Informations Personnelles</h5>
+      </div>
+      <div class="card-body">
+        <div class="dm-info-grid">
+          <div class="dm-info-item">
+            <label class="dm-info-label">Nom complet</label>
+            <div class="dm-info-value">{{ patient.nom }} {{ patient.prenom }}</div>
+          </div>
+          <div class="dm-info-item">
+            <label class="dm-info-label">Email</label>
+            <div class="dm-info-value">{{ patient.email || 'Non renseigné' }}</div>
+          </div>
+          <div class="dm-info-item">
+            <label class="dm-info-label">Téléphone</label>
+            <div class="dm-info-value">{{ patient.telephone || 'Non renseigné' }}</div>
+          </div>
+          <div class="dm-info-item">
+            <label class="dm-info-label">ID Patient</label>
+            <div class="dm-info-value">{{ patient.id }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dm-content-grid">
+
+      <div class="dm-content-card">
+        <div class="card-header">
+          <h5><i class="fas fa-file-prescription text-primary"></i>Ordonnances</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="ordonnances.length === 0" class="dm-empty-state">
+            <i class="fas fa-file-prescription"></i>
+            Aucune ordonnance trouvée pour ce patient.
+          </div>
+          <div class="dm-list">
+            <div *ngFor="let ord of ordonnances" class="dm-list-item">
+              <div class="dm-list-header">
+                <h6 class="dm-list-title">Ordonnance #{{ ord.id }}</h6>
+                <small class="dm-list-date">{{ ord.dateEmission || 'Date non spécifiée' }}</small>
+              </div>
+              <p class="dm-list-detail"><i class="fas fa-notes-medical"></i>{{ ord.fiche || 'Aucun détail' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dm-content-card">
+        <div class="card-header">
+          <h5><i class="fas fa-flask text-primary"></i>Analyses</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="analyses.length === 0" class="dm-empty-state">
+            <i class="fas fa-flask"></i>
+            Aucune analyse trouvée pour ce patient.
+          </div>
+          <div class="dm-list">
+            <div *ngFor="let analyse of analyses" class="dm-list-item">
+              <div class="dm-list-header">
+                <h6 class="dm-list-title">Analyse #{{ analyse.id }}</h6>
+                <small class="dm-list-date">{{ analyse.dateAnalyse || 'Date non spécifiée' }}</small>
+              </div>
+              <div class="mb-2">
+                <span class="dm-badge">
+                  <i class="fas fa-user-md"></i>{{ analyse.testMedecin || 'Non spécifié' }}
+                </span>
+              </div>
+              <div *ngIf="analyse.testLabo && analyse.testLabo !== 'PDF disponible'" class="dm-result-text">
+                <strong>Résultat:</strong> {{ analyse.testLabo }}
+              </div>
+              <div *ngIf="analyse.resultatPdfPath" class="dm-result-pdf">
+                <div class="dm-result-pdf-info">
+                  <i class="fas fa-check-circle"></i>
+                  <span>Résultat PDF disponible</span>
+                </div>
+                <button class="dm-btn-download" (click)="telechargerResultatAnalyse(analyse)">
+                  <i class="fas fa-download"></i> Télécharger
+                </button>
+              </div>
+              <div *ngIf="!analyse.testLabo && !analyse.resultatPdfPath" class="dm-result-pending">
+                <i class="fas fa-hourglass-half"></i> En attente du résultat
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dm-radiologie-section">
+      <div class="dm-radiologie-card">
+        <div class="card-header">
+          <h5><i class="fas fa-x-ray text-primary"></i>Radiologie</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="demandesRadio.length === 0" class="dm-empty-state">
+            <i class="fas fa-x-ray"></i>
+            Aucune demande de radiologie pour ce patient.
+          </div>
+
+          <div class="dm-radiologie-grid">
+            <div *ngFor="let d of demandesRadio" class="dm-radiologie-item"
+                 [class.urgent]="d.priorite === 'URGENT'"
+                 [class.normal]="d.priorite !== 'URGENT'">
+
+              <div class="dm-radiologie-header">
+                <div>
+                  <div class="dm-radiologie-type">{{ d.typeRadio }}</div>
+                  <div class="dm-radiologie-date">{{ d.dateCreation | date:'dd/MM/yyyy' }}</div>
+                </div>
+                <div class="dm-radiologie-badges">
+                  <span [ngClass]="getStatutBadgeClass(d.statut)">
+                    {{ getStatutLabel(d.statut) }}
+                  </span>
+                  <span *ngIf="d.priorite === 'URGENT'" class="statut-badge bg-danger">
+                    <i class="fas fa-exclamation-triangle"></i> URGENT
+                  </span>
+                </div>
+              </div>
+
+              <div *ngIf="d.instructions" class="dm-radiologie-instructions">
+                <i class="bi bi-info-circle"></i>{{ d.instructions }}
+              </div>
+
+              <div *ngIf="d.resultat" class="dm-radiologie-result">
+                <div class="dm-radiologie-result-header">
+                  <div class="dm-radiologie-result-info">
+                    <div class="dm-radiologie-result-status">
+                      <i class="bi bi-check-circle-fill"></i>
+                      <span>Résultat reçu</span>
+                    </div>
+                    <div class="dm-radiologie-result-filename">{{ d.resultat.nomFichierOriginal }}</div>
+                    <div class="dm-radiologie-result-date">{{ d.resultat.dateUpload | date:'dd/MM/yyyy HH:mm' }}</div>
+                    <div *ngIf="d.resultat.commentaire" class="dm-radiologie-result-comment">
+                      <i class="bi bi-chat-left-text"></i>
+                      {{ d.resultat.commentaire }}
+                    </div>
+                  </div>
+                  <div class="dm-radiologie-result-actions">
+                    <button class="dm-btn-icon info" (click)="previsualiserResultat(d)" title="Prévisualiser">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="dm-btn-icon success" (click)="telechargerResultat(d)" title="Télécharger">
+                      <i class="bi bi-download"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="!d.resultat && d.statut !== 'COMPLETED'" class="dm-radiologie-pending">
+                <i class="bi bi-hourglass-split"></i>
+                En attente du résultat du laboratoire
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dm-qrcode-card">
+      <div class="card-header">
+        <h5><i class="fas fa-qrcode"></i>QR Code Médical</h5>
+      </div>
+      <div class="card-body">
+        <qrcode *ngIf="qrDATA" [qrdata]="qrDATA" [width]="220" [errorCorrectionLevel]="'M'"></qrcode>
+      </div>
+    </div>
+
+  </div>
+</div>

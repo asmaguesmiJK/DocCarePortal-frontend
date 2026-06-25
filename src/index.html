@@ -1,13 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>DoccareportaFrontend</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="author" content="DocCarePortal">
+  <meta name="description" content="Téléconsultation médicale en Tunisie - DocCarePortal">
+  <meta name="robots" content="INDEX,FOLLOW">
+  <title>DocCarePortal - Votre Santé, Notre Priorité</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Favicons -->
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo4.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Outfit:wght@100..900&family=Saira:wght@100..900&display=swap" rel="stylesheet">
+
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+
+  <!-- Local CSS -->
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/fontawesome.min.css">
+  <link rel="stylesheet" href="assets/css/app.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+
   <app-root></app-root>
+
+  <!-- Scripts chargés dynamiquement après Angular -->
+  <script>
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.body.appendChild(script);
+    });
+  }
+
+  async function initPlugins() {
+    try {
+      await loadScript('assets/js/vendor/jquery-3.7.1.min.js');
+      await loadScript('assets/js/bootstrap.bundle.min.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js');
+      await loadScript('assets/js/app.min.js');
+      await loadScript('assets/js/main.js');
+
+      if (typeof WOW !== 'undefined') {
+        new WOW().init();
+      }
+    } catch (error) {
+      console.error('Error loading scripts:', error);
+    }
+  }
+
+  window.addEventListener('load', function () {
+    // Chargement initial - délai réduit à 500ms
+    setTimeout(initPlugins, 100);
+  });
+</script>
+
 </body>
 </html>

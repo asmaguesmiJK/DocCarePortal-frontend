@@ -1,0 +1,431 @@
+/* ══════════════════════════════════════════════════════
+   PROFILE WRAP — conteneur principal
+══════════════════════════════════════════════════════ */
+.profile-wrap {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 0 16px 60px;
+  font-family: 'Segoe UI', sans-serif;
+  color: #2d3748;
+}
+
+/* ══════════════════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════════════════ */
+.profile-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 28px;
+  position: relative;
+  color: #fff;
+}
+
+/* Avatar initiales */
+.avatar-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  border: 3px solid rgba(255,255,255,0.4);
+}
+
+/* Couleurs distinctives par rôle */
+.labo-avatar  { background: rgba(255,255,255,0.25); }
+.pharma-avatar { background: rgba(255,255,255,0.25); }
+
+/* Photo de profil ronde dans le header */
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255,255,255,0.6);
+  flex-shrink: 0;
+}
+
+.header-info {
+  flex: 1;
+}
+
+.header-info h2 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.header-info p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.8);
+}
+
+.last-saved {
+  font-size: 0.78rem !important;
+  color: rgba(255,255,255,0.65) !important;
+  margin-top: 4px !important;
+}
+
+.status-badge {
+  background: #34d399;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════
+   CARD IMAGE UPLOAD (dans le header)
+══════════════════════════════════════════════════════ */
+.card {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  color: #fff;
+  width: 100%;
+}
+
+.card-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  font-size: 0.85rem;
+}
+
+.card-body {
+  padding: 16px;
+}
+
+/* ══════════════════════════════════════════════════════
+   BARRE DE SUCCÈS
+══════════════════════════════════════════════════════ */
+.success-bar {
+  background: #d1fae5;
+  border-left: 4px solid #10b981;
+  color: #065f46;
+  padding: 12px 20px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+
+/* ══════════════════════════════════════════════════════
+   TITRES DE SECTION
+══════════════════════════════════════════════════════ */
+.section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #6b7280;
+  margin: 28px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+/* ══════════════════════════════════════════════════════
+   METRICS GRID — cartes avec valeurs numériques
+══════════════════════════════════════════════════════ */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.metric-card,
+.blood-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  transition: box-shadow 0.2s;
+}
+
+.metric-card:hover,
+.blood-card:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+}
+
+.metric-label,
+.blood-label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+
+.metric-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a73e8;
+}
+
+.blood-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0d47a1;
+}
+
+.spec-value {
+  font-size: 1rem !important;
+  line-height: 1.3;
+}
+
+.metric-sub {
+  font-size: 0.72rem;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+/* Couleurs expérience / ancienneté */
+.exp-junior  { color: #f59e0b; }
+.exp-mid     { color: #3b82f6; }
+.exp-senior  { color: #10b981; }
+
+/* ══════════════════════════════════════════════════════
+   INFO GRID — cartes texte
+══════════════════════════════════════════════════════ */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.info-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.info-card-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+
+.info-card-empty {
+  color: #d1d5db;
+  font-style: italic;
+  font-size: 0.88rem;
+}
+
+/* ══════════════════════════════════════════════════════
+   CHIPS — oui/non/disponible
+══════════════════════════════════════════════════════ */
+.chip {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.chip-yes {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.chip-no {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ══════════════════════════════════════════════════════
+   TEXT BLOCKS — biographie, formations…
+══════════════════════════════════════════════════════ */
+.text-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.text-block {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  line-height: 1.6;
+  font-size: 0.92rem;
+  color: #374151;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.text-block-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #9ca3af;
+  margin-bottom: 8px;
+}
+
+/* ══════════════════════════════════════════════════════
+   FORMULAIRE
+══════════════════════════════════════════════════════ */
+.form-section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-top: 32px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.form-section h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1a73e8;
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.9rem;
+  color: #374151;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  background: #f9fafb;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+  background: #fff;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 88px;
+}
+
+/* Radio group */
+.radio-group {
+  display: flex;
+  gap: 20px;
+  padding: 8px 0;
+}
+
+.radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: #374151;
+  cursor: pointer;
+}
+
+.radio-group input[type="radio"] {
+  accent-color: #1a73e8;
+  width: 15px;
+  height: 15px;
+}
+
+/* ══════════════════════════════════════════════════════
+   BOUTON SAVE
+══════════════════════════════════════════════════════ */
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 32px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.2s, transform 0.15s;
+  width: 100%;
+}
+
+.save-btn:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ══════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics-grid,
+  .info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .profile-header {
+    padding: 20px;
+  }
+
+  .form-section {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .metrics-grid,
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,193 @@
+<app-header></app-header>
+
+<div class="mc-layout">
+  <!-- SLIDER HEADER -->
+  <div class="mc-slider">
+    <div class="mc-slide" style="background-image: url('assets/img/doc.jpg');">
+      <div class="mc-slide-overlay"></div>
+      
+      <div class="mc-slide-content">
+       
+        <h1 class="mc-header-greeting">Bonjour, Dr. Médecin !</h1>
+        <p class="mc-header-sub">Bonne journée et bonne consultation</p>
+      </div>
+      
+      <div class="mc-header-right">
+        <div class="mc-bell">
+          <i class="bi bi-bell"></i>
+        </div>
+        <div class="mc-avatar">
+          <i class="bi bi-person"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU SOUS LE SLIDER -->
+  <nav class="mc-menu-bar">
+    <div class="mc-menu-logo">
+      <span class="mc-menu-logo-main">Doc</span>
+      <span class="mc-menu-logo-sub">care</span>
+       <span class="mc-menu-logo-sub">Portal</span>
+    </div>
+    
+    <a routerLink="/prise-rendez-vous" class="mc-menu-item active">
+      <i class="bi bi-calendar-check"></i>
+      <span>Liste des rendez-vous</span>
+    </a>
+    
+    <a routerLink="/confirmationrendezvous" class="mc-menu-item">
+      <i class="bi bi-gear-fill"></i>
+      <span>Configuration</span>
+    </a>
+    
+    <a routerLink="/liste-patient" class="mc-menu-item">
+      <i class="bi bi-person-lines-fill"></i>
+      <span>Mes Patients</span>
+    </a>
+    
+   
+    
+    <a routerLink="/ordonnance" class="mc-menu-item">
+      <i class="fa-solid fa-file-prescription"></i>
+      <span>Ordonnances</span>
+    </a>
+    
+    <a routerLink="/list-analyse" class="mc-menu-item">
+      <i class="fa-solid fa-flask-vial"></i>
+      <span>Analyses</span>
+    </a>
+    <a routerLink="demande-radio" class="mc-menu-item">
+      <i class="fa-solid fa-message"></i>
+      <span>Radiographies</span>
+    </a>
+  </nav>
+   
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="mc-main">
+    <!-- Statistiques -->
+    <div class="mc-stats">
+      <div class="mc-stat-card mc-stat-0">
+        <span class="mc-stat-label">Disponible</span>
+        <span class="mc-stat-num">{{ getRendezVousCount('DISPONIBLE') }}</span>
+        <span class="mc-stat-sub">rendez-vous</span>
+        <div class="mc-stat-bar"></div>
+      </div>
+      
+      <div class="mc-stat-card mc-stat-1">
+        <span class="mc-stat-label">Confirmé</span>
+        <span class="mc-stat-num">{{ getRendezVousCount('CONFIRME') }}</span>
+        <span class="mc-stat-sub">rendez-vous</span>
+        <div class="mc-stat-bar"></div>
+      </div>
+      
+      <div class="mc-stat-card mc-stat-2">
+        <span class="mc-stat-label">En attente</span>
+        <span class="mc-stat-num">{{ getRendezVousCount('EN_ATTENTE') }}</span>
+        <span class="mc-stat-sub">rendez-vous</span>
+        <div class="mc-stat-bar"></div>
+      </div>
+      
+      <div class="mc-stat-card mc-stat-3">
+        <span class="mc-stat-label">Annulé</span>
+        <span class="mc-stat-num">{{ getRendezVousCount('ANNULE') }}</span>
+        <span class="mc-stat-sub">rendez-vous</span>
+        <div class="mc-stat-bar"></div>
+      </div>
+      
+      <div class="mc-stat-card mc-stat-4">
+        <span class="mc-stat-label">Bloqué</span>
+        <span class="mc-stat-num">{{ getRendezVousCount('BLOQUE') }}</span>
+        <span class="mc-stat-sub">rendez-vous</span>
+        <div class="mc-stat-bar"></div>
+      </div>
+    </div>
+
+    <!-- Filtre -->
+    <div class="mc-filter-row">
+      <label class="mc-filter-label">
+        <i class="bi bi-funnel"></i>
+        Filtrer par date
+      </label>
+      <input
+        type="date"
+        class="mc-filter-input"
+        [(ngModel)]="selectedDate"
+        (change)="filterRendezVousByDate()"
+      />
+    </div>
+
+    <!-- Tableau -->
+    <div class="mc-table-wrap" *ngIf="filteredRendezvousList.length > 0; else noRdv">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date & Heure</th>
+            
+            <th>Patient</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let rdv of filteredRendezvousList">
+            <td class="mc-td-id">#{{ rdv.id }}</td>
+            <td>{{ rdv.dateHeure | date: 'dd/MM/yyyy HH:mm' }}</td>
+   
+           <td>
+  {{ rdv.patient ? (rdv.patient.nom + ' ' + rdv.patient.prenom) : '—' }}
+</td>
+            <td>
+              <span class="mc-badge" [class]="'mc-badge-' + rdv.statutRendezVous.toLowerCase()">
+                {{ getStatutLabel(rdv.statutRendezVous) }}
+              </span>
+            </td>
+            <td class="mc-td-actions">
+              <button
+                *ngIf="rdv.statutRendezVous === 'DISPONIBLE'"
+                class="mc-btn mc-btn-warn"
+                (click)="bloquer(rdv.id)"
+              >
+                <i class="bi bi-lock-fill"></i> Bloquer
+              </button>
+
+              <button
+                *ngIf="rdv.statutRendezVous !== 'DISPONIBLE' && rdv.statutRendezVous !== 'BLOQUE'"
+                class="mc-btn mc-btn-dng"
+                (click)="annuler(rdv.id)"
+              >
+                <i class="bi bi-x-circle"></i> Annuler
+              </button>
+ <!-- Chat --><button
+    class="mc-btn mc-btn-chat"
+    (click)="ouvrirChatRdv(rdv)"
+  >
+    <i class="fa-solid fa-message"></i> Chat
+  </button>
+
+  <button
+    *ngIf="rdv.modeConsultation === 'EN_LIGNE' && rdv.lienVisio"
+    class="mc-btn mc-btn-ok"
+    (click)="rejoindreConsultation(rdv.lienVisio)"
+  >
+    <i class="bi bi-camera-video"></i> Rejoindre
+  </button>
+
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty state -->
+    <ng-template #noRdv>
+      <div class="mc-empty">
+        <i class="bi bi-calendar-x"></i>
+        Aucun rendez-vous trouvé pour cette date.
+      </div>
+    </ng-template>
+  </main>
+</div>
+<app-footer></app-footer>

@@ -1,0 +1,196 @@
+<div class="profile-wrap">
+
+  <!-- ═══ HEADER ═══ -->
+  <div class="profile-header">
+
+    <!-- Avatar initiales (affiché si pas d'image) -->
+    <div class="avatar-ring labo-avatar" *ngIf="!laboratoire.image">
+      <span>{{ getInitials() }}</span>
+    </div>
+
+    <!-- Photo de profil (affichée si image existe) -->
+    <img class="profile-avatar"
+         *ngIf="laboratoire.image"
+         [src]="getImageUrl()"
+         (error)="onImageError($event)"
+         alt="image profil">
+
+    <div class="header-info">
+      <h2>{{ laboratoire.nom || 'Mon Profil Laboratoire' }}</h2>
+      <p class="last-saved">
+        {{ lastSaved ? 'Dernière mise à jour : ' + lastSaved : 'Aucune donnée enregistrée' }}
+      </p>
+    </div>
+    <span class="status-badge" *ngIf="profileSaved">✓ Profil complet</span>
+
+    <!-- ═══ IMAGE UPLOAD CARD ═══ -->
+    <div class="card mb-4 mb-xl-0">
+      <div class="card-header"><strong>Image de Profil</strong></div>
+      <div class="card-body text-center">
+
+        <div class="profile-image-container mb-3">
+          <img class="img-account-profile rounded-circle mb-2"
+               [src]="getImageUrl()"
+               (error)="onImageError($event)"
+               alt="Profile Image"
+               style="width: 150px; height: 150px; object-fit: cover; background-color: #f0f0f0;">
+        </div>
+
+        <input type="file" #fileInput (change)="onFileSelected($event)"
+               accept="image/jpeg,image/png" style="display: none;">
+
+        <button class="btn btn-primary btn-sm me-2" type="button"
+                (click)="fileInput.click()" [disabled]="isUploadingImage">
+          <i class="fa fa-upload"></i>
+          {{ isUploadingImage ? 'Chargement...' : 'Choisir une image' }}
+        </button>
+
+        <button class="btn btn-success btn-sm" type="button"
+                (click)="uploadImage()"
+                [disabled]="!selectedFile || isUploadingImage"
+                *ngIf="selectedFile">
+          <i class="fa fa-check"></i>
+          {{ isUploadingImage ? 'Upload en cours...' : 'Confirmer' }}
+        </button>
+
+        <button class="btn btn-secondary btn-sm" type="button"
+                (click)="selectedFile = null; previewImage = null"
+                *ngIf="selectedFile && !isUploadingImage">
+          <i class="fa fa-times"></i> Annuler
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SUCCESS MESSAGE ═══ -->
+  <div class="success-bar" *ngIf="successMessage">✓ {{ successMessage }}</div>
+
+  <!-- ═══ INFORMATIONS DE BASE ═══ -->
+  <p class="section-title">Informations du laboratoire</p>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-card-label">Nom</div>
+      <div [class.info-card-empty]="!laboratoire.nom">{{ laboratoire.nom || 'Non renseigné' }}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">Adresse</div>
+      <div [class.info-card-empty]="!laboratoire.adresse">{{ laboratoire.adresse || 'Non renseigné' }}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">Téléphone</div>
+      <div [class.info-card-empty]="!laboratoire.telephone">{{ laboratoire.telephone || 'Non renseigné' }}</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">Email</div>
+      <div [class.info-card-empty]="!laboratoire.email">{{ laboratoire.email || 'Non renseigné' }}</div>
+    </div>
+  </div>
+
+  <!-- ═══ INFORMATIONS PROFESSIONNELLES ═══ -->
+
+
+  <!-- ═══ SERVICES ═══ -->
+  <p class="section-title">Services & Disponibilité</p>
+ 
+
+  <!-- ═══ DESCRIPTION & ÉQUIPEMENTS ═══ -->
+  <p class="section-title">Description & Équipements</p>
+  <div class="text-blocks">
+    <div class="text-block">
+      <div class="text-block-label">Description</div>
+      <div [class.info-card-empty]="!laboratoire.description">{{ laboratoire.description || 'Non renseigné' }}</div>
+    </div>
+  
+    <div class="text-block">
+      <div class="text-block-label">Équipements & Certifications</div>
+      <div [class.info-card-empty]="!laboratoire.equipements">{{ laboratoire.equipements || 'Non renseigné' }}</div>
+    </div>
+  </div>
+
+  <!-- ═══ FORMULAIRE ═══ -->
+  <div class="form-section">
+    <h3>Modifier mon profil</h3>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="form-label">Nom du laboratoire</label>
+        <input type="text" class="form-control" placeholder="Ex: Laboratoire Centrale Tunis" [(ngModel)]="laboratoire.nom">
+      </div>
+      <div class="field">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" placeholder="Ex: contact@labo-tunis.tn" [(ngModel)]="laboratoire.email">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="form-label">Téléphone</label>
+        <input type="text" class="form-control" placeholder="Ex: +216 71 000 000" [(ngModel)]="laboratoire.telephone">
+      </div>
+      <div class="field">
+        <label class="form-label">Adresse</label>
+        <input type="text" class="form-control" placeholder="Ex: 15 avenue Habib Bourguiba, Tunis" [(ngModel)]="laboratoire.adresse">
+      </div>
+    </div>
+
+    <div class="form-row">
+      
+      <div class="field">
+        <label class="form-label">N° Agrément</label>
+        <input type="text" class="form-control" placeholder="Ex: LAB-2024-00123" [(ngModel)]="laboratoire.numeroAgrement">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="form-label">Années d'activité</label>
+        <input type="number" class="form-control" placeholder="Ex: 15" [(ngModel)]="laboratoire.anneesActivite">
+      </div>
+      <div class="field">
+        <label class="form-label">Capacité journalière (analyses)</label>
+        <input type="number" class="form-control" placeholder="Ex: 200" [(ngModel)]="laboratoire.capaciteJournaliere">
+      </div>
+    </div>
+
+   
+
+    <div class="form-row">
+      <div class="field">
+        <label class="form-label d-block">Résultats en ligne</label>
+        <div class="radio-group">
+          <label><input type="radio" [value]="true"  [(ngModel)]="laboratoire.resultatsEnLigne" name="result"> Disponible</label>
+          <label><input type="radio" [value]="false" [(ngModel)]="laboratoire.resultatsEnLigne" name="result"> Non disponible</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="form-label d-block">Prélèvement à domicile</label>
+        <div class="radio-group">
+          <label><input type="radio" [value]="true"  [(ngModel)]="laboratoire.prelevementDomicile" name="prele"> Disponible</label>
+          <label><input type="radio" [value]="false" [(ngModel)]="laboratoire.prelevementDomicile" name="prele"> Non disponible</label>
+        </div>
+      </div>
+    </div>
+
+  
+
+    <div class="field mb-3">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" rows="3" placeholder="Décrivez votre laboratoire..." [(ngModel)]="laboratoire.description"></textarea>
+    </div>
+
+    
+
+    <div class="field mb-3">
+      <label class="form-label">Équipements & Certifications</label>
+      <textarea class="form-control" rows="3" placeholder="Ex: Automate Cobas, ISO 15189..." [(ngModel)]="laboratoire.equipements"></textarea>
+    </div>
+
+    <button class="save-btn" (click)="saveLaboProfile()" [disabled]="loading">
+      <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+      Enregistrer le profil
+    </button>
+
+  </div>
+
+</div>

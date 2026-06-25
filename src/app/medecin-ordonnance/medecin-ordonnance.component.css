@@ -1,0 +1,11 @@
+.sidebar__posts li {
+  margin-bottom: 25px;
+}
+
+.sidebar__posts li i {
+  margin-right: 10px;
+}
+
+.sidebar__posts__content {
+  margin-top: 600px; /* ou ajuste à ta convenance */
+}

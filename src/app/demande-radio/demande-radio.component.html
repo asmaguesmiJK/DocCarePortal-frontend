@@ -1,0 +1,184 @@
+<!-- demande-radio.component.html -->
+<div class="container-fluid py-4">
+
+  <!-- En-tête -->
+  <div class="d-flex align-items-center mb-4">
+    <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
+         style="width:48px;height:48px;background:linear-gradient(135deg,#1e50aa,#3a86ff)">
+      <i class="bi bi-radioactive text-white fs-5"></i>
+    </div>
+    <div>
+      <h4 class="mb-0 fw-bold">Demande de Radiologie</h4>
+      <small class="text-muted">Créez une ordonnance de radiologie pour votre patient</small>
+    </div>
+  </div>
+
+  <!-- Message -->
+  <div *ngIf="message" class="alert"
+       [ngClass]="messageType === 'success' ? 'alert-success' : 'alert-danger'"
+       role="alert">
+    <i class="bi" [ngClass]="messageType === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle'"></i>
+    {{ message }}
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Formulaire -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h6 class="mb-0"><i class="bi bi-file-medical me-2"></i>Nouvelle Demande</h6>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="form" (ngSubmit)="soumettre()">
+
+            <!-- Patient -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Patient <span class="text-danger">*</span></label>
+              <select formControlName="patientId" class="form-select">
+                <option value="">-- Sélectionner un patient --</option>
+                <option *ngFor="let p of patients" [value]="p.id">
+                  {{ p.prenom }} {{ p.nom }} — {{ p.email }}
+                </option>
+              </select>
+              <div *ngIf="form.get('patientId')?.touched && form.get('patientId')?.invalid"
+                   class="text-danger small mt-1">Patient obligatoire</div>
+            </div>
+
+            <!-- Type de radio -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Type d'examen <span class="text-danger">*</span></label>
+              <select formControlName="typeRadio" class="form-select"
+                      (change)="onTypeRadioChange($any($event.target).value)">
+                <option value="">-- Sélectionner un examen --</option>
+                <option *ngFor="let t of typesRadio" [value]="t">{{ t }}</option>
+              </select>
+            </div>
+
+            <!-- Type manuel si "Autre" -->
+            <div class="mb-3" *ngIf="autreTypeRadio">
+              <label class="form-label fw-semibold">Préciser l'examen <span class="text-danger">*</span></label>
+              <input type="text" formControlName="typeRadioManuel" class="form-control"
+                     placeholder="Ex: Scintigraphie thyroïdienne">
+            </div>
+
+            <!-- Priorité -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Priorité</label>
+              <div class="d-flex gap-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" formControlName="priorite"
+                         value="NORMAL" id="normal">
+                  <label class="form-check-label" for="normal">
+                    <span class="badge bg-secondary">Normal</span>
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" formControlName="priorite"
+                         value="URGENT" id="urgent">
+                  <label class="form-check-label" for="urgent">
+                    <span class="badge bg-danger">Urgent</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Instructions / Remarques</label>
+              <textarea formControlName="instructions" class="form-control" rows="3"
+                        placeholder="Ex: Patient claustrophobe, faire avec injection de gadolinium..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2"
+                    [disabled]="form.invalid || loading">
+              <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+              <i *ngIf="!loading" class="bi bi-file-earmark-pdf me-2"></i>
+              {{ loading ? 'Génération en cours...' : 'Créer & Télécharger le PDF' }}
+            </button>
+
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Historique des demandes récentes -->
+    <!-- ── Historique des demandes récentes -->
+<div class="col-lg-6">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-light py-3">
+      <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>Demandes Récentes</h6>
+    </div>
+    <div class="card-body p-0">
+      <div *ngIf="demandesRecentes.length === 0" class="text-center py-5 text-muted">
+        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+        Aucune demande pour le moment
+      </div>
+      <ul class="list-group list-group-flush">
+        <li *ngFor="let d of demandesRecentes"
+            class="list-group-item py-3">
+
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="fw-semibold">{{ d.typeRadio }}</div>
+              <small class="text-muted">
+                {{ d.patient?.prenom }} {{ d.patient?.nom }} —
+                {{ d.dateCreation | date:'dd/MM/yyyy' }}
+              </small>
+              <div *ngIf="d.priorite === 'URGENT'" class="mt-1">
+                <span class="badge bg-danger">⚠ URGENT</span>
+              </div>
+            </div>
+
+            <div class="d-flex flex-column align-items-end gap-1">
+              <span [ngClass]="getStatutBadgeClass(d.statut)">
+                {{ getStatutLabel(d.statut) }}
+              </span>
+              <!-- Télécharger ordonnance PDF -->
+              <button class="btn btn-outline-primary btn-sm"
+                      (click)="telechargerPdf(d.id, d.nomFichierPdf || 'demande.pdf')"
+                      title="Télécharger l'ordonnance PDF">
+                <i class="bi bi-download"></i> Ordonnance
+              </button>
+            </div>
+          </div>
+
+          <!-- ✅ NOUVEAU : résultat disponible -->
+          <div *ngIf="d.resultat" class="mt-2 p-2 rounded"
+               style="background:#f0fdf4; border:1px solid #bbf7d0">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <i class="bi bi-check-circle-fill text-success me-1"></i>
+                <strong class="small">Résultat reçu :</strong>
+                <span class="small ms-1 text-muted">{{ d.resultat.nomFichierOriginal }}</span>
+                <div class="small text-muted ms-4">
+                  {{ d.resultat.dateUpload | date:'dd/MM/yyyy HH:mm' }}
+                </div>
+                <div *ngIf="d.resultat.commentaire" class="small ms-4 text-secondary mt-1">
+                  <i class="bi bi-chat-left-text me-1"></i>{{ d.resultat.commentaire }}
+                </div>
+              </div>
+              <div class="d-flex gap-1">
+                <!-- Prévisualiser -->
+                <button class="btn btn-outline-info btn-sm"
+                        (click)="previsualiserResultat(d)"
+                        title="Prévisualiser le résultat">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <!-- Télécharger résultat -->
+                <button class="btn btn-outline-success btn-sm"
+                        (click)="telechargerResultat(d)"
+                        title="Télécharger le résultat">
+                  <i class="bi bi-download"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+  </div>
+</div>

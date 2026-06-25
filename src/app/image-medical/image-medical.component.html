@@ -1,0 +1,69 @@
+<div class="container">
+  <div class="mb-3">
+      <label class="form-label">Patient</label>
+      <select class="form-select" formControlName="patientId">
+        <option value="" disabled selected>Choisissez un patient</option>
+        <option *ngFor="let p of patients" [value]="p.id">
+          {{ p.nom }} {{ p.prenom }} (ID: {{ p.id }})
+        </option>
+      </select>
+    </div>
+  <h2>Image Médicale</h2>
+
+  <!-- UPLOAD -->
+  <div class="card p-3">
+
+    <input type="file" (change)="onFileSelected($event)" />
+
+    <input type="text"
+           placeholder="Type (RADIO / ANALYSE)"
+           [(ngModel)]="type" />
+
+    <textarea placeholder="Commentaire médecin"
+              [(ngModel)]="commentaire"></textarea>
+
+    <textarea placeholder="Conclusion"
+              [(ngModel)]="conclusion"></textarea>
+
+    <!-- CREATE / UPDATE BUTTON -->
+    <button *ngIf="!editMode" (click)="upload()" class="btn btn-primary">
+      Ajouter
+    </button>
+
+    <button *ngIf="editMode" (click)="update()" class="btn btn-warning">
+      Modifier
+    </button>
+
+  </div>
+
+  <hr>
+
+  <!-- LIST -->
+  <div class="row">
+
+    <div class="col-md-4" *ngFor="let img of images">
+
+      <div class="card p-2">
+
+        <img [src]="'http://localhost:8080/' + img.imageUrl"
+             width="100%" height="150px"/>
+
+        <h5>{{ img.type }}</h5>
+        <p>{{ img.commentaireMedecin }}</p>
+        <p>{{ img.conclusion }}</p>
+
+        <button (click)="edit(img)" class="btn btn-info btn-sm">
+          Edit
+        </button>
+
+        <button (click)="delete(img.id)" class="btn btn-danger btn-sm">
+          Delete
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

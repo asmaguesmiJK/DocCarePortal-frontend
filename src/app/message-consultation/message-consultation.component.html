@@ -1,0 +1,107 @@
+<input
+  #fileInput
+  type="file"
+  accept="image/*,video/*,.pdf"
+  (change)="onFileSelected($event)"
+  hidden
+/>
+
+<div class="chat-page">
+
+  <div class="chat-header">
+    <button (click)="goBack()">Retour</button>
+
+    <div>
+      <h3>Consultation médicale</h3>
+      <p>Consultation #{{ consultationId }}</p>
+    </div>
+
+    <button *ngIf="messages.length > 0" (click)="supprimerConversation()">
+      Supprimer
+    </button>
+  </div>
+
+  <div class="chat-body" #chatBox>
+
+    <div *ngIf="messages.length === 0" class="empty">
+      Aucun message. Commencez la conversation.
+    </div>
+
+    <div
+      *ngFor="let msg of messages; let i = index"
+      class="msg-row"
+      [class.mine]="isMyMessage(msg)"
+      [class.theirs]="!isMyMessage(msg)"
+    >
+
+      <div class="bubble">
+
+        <div class="sender" *ngIf="!isMyMessage(msg)">
+          {{ getSenderLabel(msg) }}
+        </div>
+
+        <p *ngIf="msg.contenu && !isImageMessage(msg) && !isVideoMessage(msg) && !isPdfMessage(msg)">
+          {{ msg.contenu }}
+        </p>
+
+        <div *ngIf="isImageMessage(msg)">
+          <img [src]="resolveUrl(msg.fileUrl)" class="media-img" />
+          <p *ngIf="msg.contenu">{{ msg.contenu }}</p>
+        </div>
+
+        <div *ngIf="isVideoMessage(msg)">
+          <video
+            [src]="resolveUrl(msg.fileUrl)"
+            controls
+            class="media-video">
+          </video>
+          <p *ngIf="msg.contenu">{{ msg.contenu }}</p>
+        </div>
+
+        <div *ngIf="isPdfMessage(msg)" class="pdf-box">
+          📄 Document PDF
+          <button (click)="downloadFile(resolveUrl(msg.fileUrl))">
+            Télécharger
+          </button>
+          <p *ngIf="msg.contenu">{{ msg.contenu }}</p>
+        </div>
+
+        <div class="meta">
+          <span>{{ formatTime(msg.dateEnvoi) }}</span>
+          <button (click)="supprimerMessage(msg, i)">🗑</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div *ngIf="attachedFile" class="attach-preview">
+    <span>{{ attachedFile.name }}</span>
+    <button (click)="removeAttachment()">X</button>
+  </div>
+
+  <div class="chat-input">
+
+    <button
+      (click)="onAttachClick()"
+      [disabled]="isSending || isUploadingFile">
+      📎
+    </button>
+
+    <textarea
+      [(ngModel)]="newMessage"
+      (keydown)="onKeydown($event)"
+      [placeholder]="attachedFile ? 'Ajouter un message optionnel...' : 'Écrivez un message...'"
+      [disabled]="isSending || isUploadingFile">
+    </textarea>
+
+    <button
+      (click)="attachedFile ? envoyerFichier() : envoyerMessage()"
+      [disabled]="(!newMessage.trim() && !attachedFile) || isSending || isUploadingFile">
+      Envoyer
+    </button>
+
+  </div>
+
+</div>

@@ -1,0 +1,120 @@
+<app-header></app-header>
+
+<div class="breadcumb-wrapper" 
+    style="background-image: url('assets/img/pharmacier.jpg');
+            background-size: cover; 
+            background-position: center;">
+  <div class="container">
+    <div class="breadcumb-content">
+      <h1 class="breadcumb-title">Profil de la pharmacie</h1>
+      <ul class="breadcumb-menu">
+        <li><a href="home">Accueil</a></li>
+        <li><a href="listpharmacie">Nos Pharmacies</a></li>
+        <li> {{ Pharmacie?.nom }} </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<section class="space">
+  <div class="container">
+    <div class="team-details">
+      <div class="row gy-4">
+
+        <!-- COLONNE PRINCIPALE (8/12) -->
+        <div class="col-xl-8">
+          <div class="row">
+
+            <!-- Photo et Signature -->
+          
+
+            <!-- Informations Principales -->
+            <!-- Informations Principales -->
+<div class="col-lg-7">
+  <div class="team-about">
+
+    <!-- 🔄 Loading -->
+    <div class="text-center" *ngIf="loading">
+      <p>Chargement en cours...</p>
+    </div>
+
+    <!-- ❌ Erreur -->
+    <div class="text-center" *ngIf="!loading && error">
+      <p>Une erreur est survenue lors du chargement de la pharmacie.</p>
+      <a routerLink="/listpharmacie" class="th-btn mt-3">Retour à la liste</a>
+    </div>
+
+    <!-- ✅ Pharmacie trouvée -->
+    <div *ngIf="!loading && !error && Pharmacie">
+<div class="box-img" *ngIf="Pharmacie">
+  <img [src]="'assets/images/uploads/' + Pharmacie.image" 
+       [alt]="'Pharmacie. ' + Pharmacie.nom ">
+</div>
+
+          
+      <h3 class="team-about_title">pharmacie. {{ Pharmacie?.nom }} </h3>
+      <p class="team-about_desig">{{ Pharmacie?.adresse }}</p>
+
+      <p class="team-about_text">
+        <i class="fal fa-envelope me-2"></i><strong>telephone :</strong> {{ Pharmacie?.telephone}}
+      </p>
+      <p class="team-about_text">
+        <i class="fal fa-phone me-2"></i><strong>Email :</strong> {{ Pharmacie?.email }}
+      </p>
+
+     
+
+      <!-- QR Code -->
+      <div *ngIf="qrDATA && Pharmacie" class="mt-3">
+        <qrcode [qrdata]="qrDATA" [width]="140" [errorCorrectionLevel]="'M'"></qrcode>
+      </div>
+
+      <!-- Boutons -->
+      <!-- Boutons -->
+<div class="mt-4" style="display:flex; gap:12px; flex-wrap:wrap;">
+
+  <!-- 🟢 Prendre Rendez-vous -->
+ <!-- Message d'erreur -->
+<div *ngIf="showAuthError"
+     class="alert alert-warning mt-2" role="alert">
+  <i class="fa-solid fa-triangle-exclamation me-2"></i>
+  Veuillez vous connecter (patient non authentifié).
+</div>
+
+<button class="th-btn" (click)="allerloginpatient()">
+  Envoyer ordonnance <i class="fa-light fa-calendar-check ms-2"></i>
+</button>
+
+
+
+  <!-- Retour -->
+  <a routerLink="/listpharmacie" class="th-btn style2">
+    Retour À La Liste
+  </a>
+
+</div>
+
+    </div>
+  </div>
+</div>
+          </div>
+
+         
+
+        
+
+         
+
+        </div>
+        <!-- FIN COLONNE PRINCIPALE -->
+
+        <!-- COLONNE SIDEBAR (4/12) -->
+        
+        <!-- FIN SIDEBAR -->
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-footer></app-footer>

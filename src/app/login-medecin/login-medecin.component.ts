@@ -1,0 +1,257 @@
+import { Component, OnDestroy } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { CrudService } from '../serviece/crud.service';
+import { Router } from '@angular/router';
+import Swal from 'sweetalert2';
+import { Medecin } from '../Entity/medecin.Entity';
+declare var google:any
+@Component({
+  selector: 'app-login-medecin',
+  templateUrl: './login-medecin.component.html',
+  styleUrls: ['./login-medecin.component.css']
+})
+export class LoginMedecinComponent implements OnDestroy {
+
+  loginForm: FormGroup;
+    loginAttempts = 0;
+    isLocked = false;
+    timeLeft = 15;
+    timerInterval: any;
+  
+    constructor(
+      private fb: FormBuilder,
+      private service: CrudService,
+      private router: Router
+    ) { 
+      let formControls = {
+        email: new FormControl('', [
+          Validators.required,
+          Validators.pattern('^[a-zA-Z0-9._%+-]+@gmail\\.com$')
+        ]),
+        mdp: new FormControl('', [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.pattern('^[a-zA-Z0-9]+$')
+        ])
+      }
+      this.loginForm = this.fb.group(formControls);
+    }
+  
+    get email() { return this.loginForm.get('email'); }
+    get mdp() { return this.loginForm.get('mdp'); }
+  
+    startTimer() {
+      this.isLocked = true;
+      this.timeLeft = 15;
+      
+      // Create and show the timer dialog
+      const timerDialog = Swal.fire({
+        title: 'Compte bloqué',
+        html: 'Temps restant: <strong></strong> secondes.',
+        timer: 15000,
+        timerProgressBar: true,
+        allowOutsideClick: false,
+        didOpen: () => {
+          const content = Swal.getHtmlContainer();
+          const timerElement = content?.querySelector('strong');
+          this.timerInterval = setInterval(() => {
+            this.timeLeft--;
+            if (timerElement) {
+              timerElement.textContent = this.timeLeft.toString();
+            }
+          }, 1000);
+        },
+        willClose: () => {
+          clearInterval(this.timerInterval);
+        }
+      }).then((result) => {
+        this.isLocked = false;
+        this.loginAttempts = 0;
+        if (result.dismiss === Swal.DismissReason.timer) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Débloqué',
+            text: 'Vous pouvez maintenant réessayer de vous connecter.',
+            timer: 2000,
+            showConfirmButton: false
+          });
+        }
+      });
+    }
+  
+    login() {
+      if (this.isLocked) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Accès temporairement bloqué',
+          text:` Veuillez attendre ${this.timeLeft} secondes avant de réessayer.`,
+          showConfirmButton: true
+        });
+        return;
+      }
+  
+      if (this.loginForm.invalid) {
+        let errorMessage = '';
+        if (this.email?.errors) {
+          if (this.email.errors['required']) {
+            errorMessage += 'L\'email est requis.\n';
+          } else if (this.email.errors['pattern']) {
+            errorMessage += 'L\'email doit se terminer par @gmail.com\n';
+          }
+        }
+        if (this.mdp?.errors) {
+          if (this.mdp.errors['required']) {
+            errorMessage += 'Le mot de passe est requis.\n';
+          } else if (this.mdp.errors['minlength']) {
+            errorMessage += 'Le mot de passe doit contenir au moins 3 caractères.\n';
+          } else if (this.mdp.errors['pattern']) {
+            errorMessage += 'Le mot de passe ne doit contenir que des caractères alphanumériques.\n';
+          }
+        }
+  
+        Swal.fire({
+          icon: 'error',
+          title: 'Champs invalides',
+          text: errorMessage.trim(),
+          showConfirmButton: true
+        });
+        return;
+      }
+  
+      let data = this.loginForm.value;
+      let medecin = new Medecin(null, null, null, data.email, data.mdp, null);
+  
+     this.service.loginMedecin(medecin).subscribe({
+  next: (res: any) => {
+
+    // token
+    localStorage.setItem("myTokenMedecin", res.token);
+
+    Swal.fire({
+      icon: 'success',
+      title: 'Connecté',
+      text: 'Connexion réussie !',
+      timer: 1500,
+      showConfirmButton: false
+    }).then(() => {
+      this.router.navigate(['/']);
+    });
+
+  },
+
+error: (err) => {
+  console.error('Erreur login:', err);
+
+  // ✅ Fix 403 — compte non activé ou email non vérifié
+  if (err.status === 403) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Accès refusé',
+      text: err.error?.message || 'Compte non activé'  // ✅ .message au lieu de .error
+    });
+    return;
+  }
+
+  // ✅ Fix 404 — médecin introuvable
+  if (err.status === 404) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Introuvable',
+      text: err.error?.message || 'Aucun compte trouvé avec cet email.'
+    });
+    return;
+  }
+
+  // ✅ Fix 401 — mot de passe incorrect
+  if (err.status === 401) {
+    this.loginAttempts++;
+    if (this.loginAttempts >= 3) {
+      this.startTimer();
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'Mot de passe incorrect',
+        text: `Tentative ${this.loginAttempts}/3`,
+        showConfirmButton: true,
+      });
+    }
+    return;
+  }
+
+  // ✅ Autres erreurs
+  this.loginAttempts++;
+  if (this.loginAttempts >= 3) {
+    this.startTimer();
+  } else {
+    Swal.fire({
+      icon: 'error',
+      title: 'Erreur de connexion',
+      text: err.error?.message || `Tentative ${this.loginAttempts}/3`,
+      showConfirmButton: true,
+    });
+  }
+}
+});
+    }
+  
+    ngOnDestroy() {
+      if (this.timerInterval) {
+        clearInterval(this.timerInterval);
+      }
+    }
+     ngOnInit():void{
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+
+    script.onload = () => {
+
+      
+      google.accounts.id.initialize({
+        client_id: '881858515848-n23l3q029lgq59pvv9bfhgmnj1ft9bdd.apps.googleusercontent.com',
+        callback: this.handleCredentialResponse.bind(this)
+      });
+
+      google.accounts.id.renderButton(
+        document.getElementById('g_id_signin'),
+        { theme: 'outline', size: 'medium', shape: 'pill', text: 'continue_with' }
+      );
+
+      google.accounts.id.prompt();
+    };
+  }
+   handleCredentialResponse(response: any): void {
+    const idToken = response.credential;
+    console.log("ID Token:", idToken);
+  
+    this.service.signInWithGoogle(idToken).subscribe(
+      res => {
+        console.log('Connexion réussie via Google!', res);
+        localStorage.setItem("myTokenMedecin", res.token); // ✅ cohérent
+        localStorage.setItem("role", res.role);
+  
+        Swal.fire({
+          icon: 'success',
+          title: 'Connecté',
+          text: 'Connexion réussie !',
+          timer: 1500,
+          showConfirmButton: false
+        }).then(() => {
+          this.router.navigate(['']).then(() => {
+            window.location.reload();
+          });
+        });
+      },
+      error => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur de connexion',
+          text: `Email ou mot de passe incorrect. Tentative ${this.loginAttempts}/3`,
+          showConfirmButton: true
+        });
+      }
+    ); // ✅ fermeture correcte de subscribe
+  }
+  }

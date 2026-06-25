@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Medova</title>
+  
+</head>
+<body>
+
+ <div class="auth-wrapper">
+  <div class="auth-form-container">
+    <div class="auth-form-header text-center">
+      <h3>Connexion Patient</h3>
+
+      <p>Connectez-vous à votre espace patient</p>
+    </div>
+
+    <form class="login-form"
+          (ngSubmit)="login()"
+          [formGroup]="loginForm">
+
+      <!-- EMAIL -->
+      <div class="login-form__group">
+        <label class="login-form__label">Adresse Email</label>
+        <input type="email"
+               class="login-form__input"
+               formControlName="email"
+               placeholder="exemple@gmail.com">
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="login-form__group">
+        <label class="login-form__label">Mot de passe</label>
+        <input type="password"
+               class="login-form__input"
+               formControlName="mdp"
+               placeholder="Entrez votre mot de passe">
+      </div>
+
+      <!-- FORGOT PASSWORD LINK ONLY -->
+      <div class="login-form__row login-form__row--split">
+        <div></div> <!-- Empty div for spacing -->
+       <a routerLink="/forgot-password" [queryParams]="{ role: 'patient' }" class="forgot-link">
+  Mot de passe oublié ?
+</a>
+      </div>
+
+      <!-- BUTTON -->
+      <button type="submit"
+              class="login-btn login-btn--primary login-btn--block"
+              >
+        Se connecter
+      </button>
+
+      <div class="login-footer">
+        <p>
+          Vous n'avez pas de compte ?
+          <a routerLink="/register-responsablepatient"
+             class="login-link">
+             Inscrivez-vous ici
+          </a>
+        </p>
+      </div>
+<div class="bd-alter-sign mt-20">
+                                        
+                                        <button type="button" 
+                                                class="bd-btn btn-google w-100" 
+                                               >
+                                            <div id="g_id_signin"><img src="assets/img/google.png" alt="Google" class="me-2"></div> 
+                                            
+                                        </button>
+                                    </div>
+    </form>
+  </div>
+   <div class="pharmacy-illustration">
+   <img src="assets/img/login-patient.jpg" alt="Patient">
+  </div>
+</div>
+
+</body>
+</html>

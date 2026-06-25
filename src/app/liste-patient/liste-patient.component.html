@@ -1,0 +1,94 @@
+<app-header></app-header>
+<div class="mc-layout">
+  <div class="mc-slider">
+    <div class="mc-slide" style="background-image: url('assets/img/docotor.jpg');">
+      <div class="mc-slide-overlay"></div>
+      <div class="mc-slide-content">
+        <h1 class="mc-header-greeting">Mes Patients</h1>
+        <p class="mc-header-sub">Gérez vos patients et leurs dossiers médicaux</p>
+      </div>
+      <div class="mc-header-right">
+        <div class="mc-bell"><i class="bi bi-bell"></i></div>
+        <div class="mc-avatar"><i class="bi bi-person"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mc-menu-bar">
+    <div class="mc-menu-logo">
+      <span class="mc-menu-logo-main">Doc</span>
+      <span class="mc-menu-logo-sub">care</span>
+      <span class="mc-menu-logo-sub">Portal</span>
+    </div>
+    <a routerLink="/medecin-rendezvous" class="mc-menu-item">
+      <i class="bi bi-calendar-check"></i><span>List Rendez-vous</span>
+    </a>
+    <a routerLink="/confirmationrendezvous" class="mc-menu-item">
+      <i class="bi bi-gear-fill"></i><span>Configuration</span>
+    </a>
+    <a routerLink="/liste-patient" class="mc-menu-item active">
+      <i class="fa-solid fa-user-injured"></i><span>Mes Patients</span>
+    </a>
+   
+     <a routerLink="/ordonnance" class="mc-menu-item">
+      <i class="fa-solid fa-file-prescription"></i><span>Ordonnances</span>
+    </a>
+     <a routerLink="/list-analyse" class="mc-menu-item">
+      <i class="fa-solid fa-flask-vial"></i><span>Analyses</span>
+    </a>
+  </nav>
+
+  <div class="doctor-layout">
+    <main class="content-area">
+      <div class="page-header">
+        <h1 class="page-title">Mes Patients</h1>
+        <div class="search-box mb-3 d-flex justify-content-end">
+          <input type="text"
+                 class="form-control"
+                 placeholder="Rechercher un patient..."
+                 [(ngModel)]="searchText"
+                 (input)="filterPatients()">
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="loader">
+        <i class="fas fa-circle-notch fa-spin"></i> Chargement...
+      </div>
+
+      <div class="patients-list" *ngIf="!loading">
+        <div class="patient-card" *ngFor="let patient of patientsConfirmes">
+          <div class="card-body">
+            <div class="patient-main-info">
+              <div class="patient-avatar-box">
+                {{ patient.avatar || (patient.nom[0] + patient.prenom[0]) }}
+              </div>
+              <div class="text-details">
+                <h3 class="patient-name">{{ patient.nom }} {{ patient.prenom }}</h3>
+                <p class="patient-sub-info">
+                  <i class="far fa-calendar-check me-1"></i> Dossier actif - RDV le {{ patient.dernierRDV | date:'dd/MM/yyyy' }}
+                </p>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn-prescription-sky" (click)="ouvrirEnvoiOrdonnance(patient.id)">
+                <i class="fas fa-file-medical"></i> Ordonnance
+              </button>
+              <button class="btn-analyse-sky" (click)="ouvrirAnalyse(patient.id)">
+                <i class="fas fa-microscope"></i> Analyse
+              </button>
+              <button class="btn-dossier-sky" (click)="ouvrirDossierPatient(patient.id)">
+                <i class="fas fa-folder-open"></i> Dossier
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="patientsConfirmes.length === 0">
+          <i class="fas fa-user-friends fa-2x mb-3" style="opacity: 0.3;"></i>
+          <p>Aucun patient éligible pour une ordonnance.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

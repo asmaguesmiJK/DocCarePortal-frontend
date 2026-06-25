@@ -1,0 +1,1370 @@
+<app-header></app-header>
+
+<div class="espace-patient-container" [dir]="langue === 'ar' ? 'rtl' : 'ltr'">
+
+  <!-- Pétales décoratifs flottants -->
+
+
+  <!-- ══════════════════════════════════════
+       LANGUE SWITCHER
+  ══════════════════════════════════════ -->
+  <div class="langue-switcher">
+    <button class="btn btn-sm"
+            [class.btn-primary]="langue === 'fr'"
+            [class.btn-outline-primary]="langue !== 'fr'"
+            (click)="changerLangue('fr')">
+      🇫🇷 Français
+    </button>
+    <button class="btn btn-sm ms-2"
+            [class.btn-primary]="langue === 'ar'"
+            [class.btn-outline-primary]="langue !== 'ar'"
+            (click)="changerLangue('ar')">
+      🇹🇳 العربية
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MESSAGES D'ÉTAT
+  ══════════════════════════════════════ -->
+  <div *ngIf="message" class="alert-container">
+    <div class="alert" [ngClass]="'alert-' + messageType" role="alert">
+      <i class="fas" [ngClass]="{
+        'fa-check-circle': messageType === 'success',
+        'fa-exclamation-triangle': messageType === 'error',
+        'fa-info-circle': messageType === 'info'
+      }"></i>
+      {{ message }}
+      <button type="button" class="btn-close" (click)="message = ''"></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       EN-TÊTE HERO
+  ══════════════════════════════════════ -->
+  <div class="header-section">
+    <!-- Fleurs décoratives SVG inline -->
+  
+    <div class="container">
+       
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <div class="header-icon-wrap">
+            <i class="fas fa-user-circle header-avatar-icon"></i>
+           
+          </div>
+           
+          <h1 class="welcome-title">
+            {{ langue === 'ar' ? 'فضاء المريض' : 'Espace Patient' }}
+          </h1>
+          <p class="welcome-subtitle" *ngIf="patient">
+            <span class="fleur-inline">❀</span>
+            {{ langue === 'ar' ? 'مرحباً،' : 'Bienvenue,' }}
+            <strong>{{ patient.prenom }} {{ patient.nom }}</strong>
+            <span class="fleur-inline">❀</span>
+          </p>
+        </div>
+        <div class="col-md-4" [class.text-end]="langue === 'fr'" [class.text-start]="langue === 'ar'">
+          <button class="btn btn-hero btn-lg" (click)="prendreRendezVous()">
+            <i class="fas fa-calendar-plus me-2"></i>
+            {{ langue === 'ar' ? 'موعد جديد' : 'Nouveau Rendez-vous' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+   
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PROCHAIN RENDEZ-VOUS
+  ══════════════════════════════════════ -->
+  <div class="container mt-4" *ngIf="prochainRendezVous">
+    <div class="next-appointment-card">
+      <div class="card border-0 shadow-lg">
+
+        <!-- Bandeaux floraux card -->
+        <div class="card-floral-strip" aria-hidden="true">
+          <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+          <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+          <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+          <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="row align-items-center">
+            <div class="col-md-8">
+              <h3 class="card-title text-primary mb-3">
+                <i class="fas fa-calendar-check me-2"></i>
+                {{ langue === 'ar' ? 'الموعد القادم' : 'Prochain Rendez-vous' }}
+              </h3>
+              <div class="appointment-details">
+                <p class="mb-2">
+                  <i class="fas fa-user-md me-2 text-info"></i>
+                  <strong>{{ langue === 'ar' ? 'د.' : 'Dr.' }} {{ prochainRendezVous.medecin.prenom }} {{ prochainRendezVous.medecin.nom }}</strong>
+                  <span class="badge bg-secondary ms-2">{{ prochainRendezVous.medecin.specialite }}</span>
+                </p>
+                <p class="mb-2">
+                  <i class="fas fa-clock me-2 text-warning"></i>
+                  <strong>{{ formaterDate(prochainRendezVous.dateHeure) }}</strong>
+                </p>
+                <p class="mb-2">
+                  <i class="fas fa-video me-2 text-success" *ngIf="estRendezVousEnLigne(prochainRendezVous)"></i>
+                  <i class="fas fa-hospital me-2 text-info" *ngIf="!estRendezVousEnLigne(prochainRendezVous)"></i>
+                  <strong>{{ langue === 'ar' ? getModeConsultationAr(prochainRendezVous.modeConsultation) : getModeConsultation(prochainRendezVous.modeConsultation) }}</strong>
+                  <span class="badge ms-2" [ngClass]="getClasseStatut(prochainRendezVous.statutRendezVous)">
+                    {{ langue === 'ar' ? getStatutRendezVousAr(prochainRendezVous.statutRendezVous) : getStatutRendezVous(prochainRendezVous.statutRendezVous) }}
+                  </span>
+                </p>
+                <p class="text-muted">
+                  <i class="fas fa-hourglass-half me-2"></i>
+                  {{ langue === 'ar' ? getTempsRestantAr(prochainRendezVous.dateHeure) : getTempsRestant(prochainRendezVous.dateHeure) }}
+                </p>
+              </div>
+            </div>
+
+            <div class="col-md-4 text-center">
+              <div *ngIf="estRendezVousEnLigne(prochainRendezVous) && aLienVisio(prochainRendezVous)">
+                <div class="visio-section mb-3">
+                  <h5 class="text-success mb-3">
+                    <i class="fas fa-video me-2"></i>
+                    {{ langue === 'ar' ? 'استشارة عبر الإنترنت' : 'Consultation en ligne' }}
+                  </h5>
+                  <div class="visio-actions">
+                    <button class="btn btn-success btn-lg mb-2 w-100"
+                            (click)="ouvrirVisio(prochainRendezVous.lienVisio!)">
+                      <i class="fas fa-play me-2"></i>
+                      {{ langue === 'ar' ? 'الانضمام للاجتماع' : 'Rejoindre la visio' }}
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm w-100"
+                            (click)="copierLienVisio(prochainRendezVous.lienVisio!)">
+                      <i class="fas fa-copy me-2"></i>
+                      {{ langue === 'ar' ? 'نسخ الرابط' : 'Copier le lien' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Chat médecin prochain RDV -->
+            <button
+  class="btn btn-outline-primary btn-sm mt-2 w-100"
+  (click)="ouvrirChatRdv(prochainRendezVous)"
+  [disabled]="prochainRendezVous?.statutRendezVous !== 'CON' || estDatePassee(prochainRendezVous)">
+  <i class="fa-solid fa-message me-2"></i>
+  Chat médecin
+</button>
+
+              <div class="appointment-actions mt-2">
+                <button class="btn btn-outline-danger btn-sm w-100"
+                        (click)="annulerRendezVous(prochainRendezVous.id)"
+                        [disabled]="!peutAnnulerRendezVous(prochainRendezVous)">
+                  <i class="fas fa-times me-2"></i>
+                  {{ langue === 'ar' ? 'إلغاء الموعد' : 'Annuler' }}
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CONTENU PRINCIPAL
+  ══════════════════════════════════════ -->
+  <div class="container mt-4">
+    <div class="row">
+
+      <!-- ─────────────────────────────────
+           COLONNE GAUCHE : Rendez-vous
+      ───────────────────────────────── -->
+      <div class="col-lg-8">
+        <div class="content-card">
+
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+              <i class="fas fa-calendar-alt me-2 text-primary"></i>
+              {{ langue === 'ar' ? 'مواعيدي' : 'Mes Rendez-vous' }}
+            </h4>
+            <div class="btn-group" role="group">
+              <button type="button" class="btn btn-outline-primary"
+                      [class.active]="filtreRendezVous === 'tous'"
+                      (click)="filtrerRendezVous('tous')">
+                {{ langue === 'ar' ? 'الكل' : 'Tous' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body">
+
+            <!-- Chargement -->
+            <div *ngIf="loading.rendezVous" class="loading-state">
+              <div class="floral-spinner" aria-hidden="true">✿</div>
+              <p>{{ langue === 'ar' ? 'جارٍ تحميل المواعيد...' : 'Chargement des rendez-vous...' }}</p>
+            </div>
+
+            <!-- Liste des RDV -->
+            <div *ngIf="!loading.rendezVous && getRendezVousFiltres().length > 0">
+              <div *ngFor="let rdv of getRendezVousFiltres()" class="appointment-item">
+                <div class="card mb-3" [ngClass]="{
+                  'border-success': estRendezVousConfirme(rdv),
+                  'border-warning': rdv.statutRendezVous === 'RES',
+                  'border-danger':  rdv.statutRendezVous === 'ANN'
+                }">
+
+                  <!-- Pétale décoratif coin carte -->
+                  <span class="card-petal" aria-hidden="true">❀</span>
+
+                  <div class="card-body">
+                    <div class="row align-items-center">
+
+                      <!-- Infos RDV -->
+                      <div class="col-md-8">
+                        <h6 class="card-title mb-2">
+                          <i class="fas fa-user-md me-2 text-info"></i>
+                          {{ langue === 'ar' ? 'د.' : 'Dr.' }} {{ rdv.medecin.prenom }} {{ rdv.medecin.nom }}
+                          <span class="badge bg-secondary ms-2">{{ rdv.medecin.specialite }}</span>
+                        </h6>
+                        <p class="mb-2">
+                          <i class="fas fa-clock me-2 text-warning"></i>
+                          {{ formaterDate(rdv.dateHeure) }}
+                        </p>
+                        <p class="mb-2">
+                          <i class="fas fa-video me-2 text-success" *ngIf="estRendezVousEnLigne(rdv)"></i>
+                          <i class="fas fa-hospital me-2 text-info" *ngIf="!estRendezVousEnLigne(rdv)"></i>
+                          {{ langue === 'ar' ? getModeConsultationAr(rdv.modeConsultation) : getModeConsultation(rdv.modeConsultation) }}
+                          <span class="badge ms-2" [ngClass]="getClasseStatut(rdv.statutRendezVous)">
+                            {{ langue === 'ar' ? getStatutRendezVousAr(rdv.statutRendezVous) : getStatutRendezVous(rdv.statutRendezVous) }}
+                          </span>
+                        </p>
+                      </div>
+
+                      <!-- Actions RDV -->
+                      <div class="col-md-4">
+                        <div class="rdv-actions-column">
+
+                          <!-- Lien visio -->
+                          <div *ngIf="estRendezVousEnLigne(rdv) && aLienVisio(rdv)" class="visio-actions mb-2">
+                            <button class="btn btn-success btn-sm mb-1 w-100"
+                                    (click)="ouvrirVisio(rdv.lienVisio!)">
+                              <i class="fas fa-play me-1"></i>
+                              {{ langue === 'ar' ? 'انضمام' : 'Rejoindre' }}
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm w-100"
+                                    (click)="copierLienVisio(rdv.lienVisio!)">
+                              <i class="fas fa-copy me-1"></i>
+                              {{ langue === 'ar' ? 'نسخ الرابط' : 'Copier lien' }}
+                            </button>
+                          </div>
+
+                          <!-- Chat médecin -->
+                         <button
+  class="btn btn-outline-primary btn-sm w-100"
+  (click)="ouvrirChatRdv(rdv)"
+  [disabled]="rdv.statutRendezVous !== 'CONFIRME' || estDatePassee(rdv)">
+  <i class="fa-solid fa-message me-2"></i>
+  Chat médecin
+</button>
+
+                          <!-- PAIEMENT -->
+                          <ng-container *ngIf="rdv.statutRendezVous === 'CONFIRME'">
+                            <button
+                              *ngIf="!rdv.paye && isRdvDepasse(rdv)"
+                              class="btn btn-secondary btn-sm mt-2 w-100"
+                              style="cursor:not-allowed;"
+                              (click)="ouvrirPaiement(rdv)">
+                              <i class="fa-solid fa-ban me-2"></i>
+                              Paiement indisponible
+                            </button>
+                            <button
+                              *ngIf="!rdv.paye && !isRdvDepasse(rdv)"
+                              class="btn btn-danger btn-sm mt-2 w-100"
+                              (click)="ouvrirPaiement(rdv)">
+                              <i class="fa-solid fa-credit-card me-2"></i>
+                              Payer consultation
+                            </button>
+                            <button
+                              *ngIf="rdv.paye"
+                              class="btn btn-success btn-sm mt-2 w-100"
+                              disabled>
+                              <i class="fa-solid fa-circle-check me-2"></i>
+                              Paiement effectué
+                            </button>
+                          </ng-container>
+
+                          <!-- CONSULTATION -->
+                          <ng-container *ngIf="rdv.statutRendezVous === 'CONFIRME' && rdv.paye">
+                            <button
+                              *ngIf="isRdvDepasse(rdv)"
+                              class="btn btn-sm mt-2 w-100"
+                              style="background:#f1f5f9; color:#94a3b8; border:1px solid #e2e8f0; cursor:not-allowed;"
+                              (click)="ouvrirConsultation(rdv)">
+                              <i class="fa-solid fa-video-slash me-2"></i>
+                              Consultation expirée
+                            </button>
+                            <button
+                              *ngIf="!isRdvDepasse(rdv) && isConsultationDisponible(rdv)"
+                              class="btn btn-sm mt-2 w-100"
+                              style="background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd;"
+                              (click)="ouvrirConsultation(rdv)">
+                              <i class="fa-solid fa-video me-2"></i>
+                              Consultation
+                            </button>
+                            <button
+                              *ngIf="!isRdvDepasse(rdv) && !isConsultationDisponible(rdv)"
+                              class="btn btn-sm mt-2 w-100"
+                              style="background:#f1f5f9; color:#94a3b8; border:1px solid #e2e8f0; cursor:not-allowed;"
+                              (click)="ouvrirConsultation(rdv)">
+                              <i class="fa-solid fa-video-slash me-2"></i>
+                              Consultation
+                              <span style="background:#e2e8f0; color:#475569; font-size:10px;
+                                           padding:2px 8px; border-radius:10px; margin-left:6px; font-weight:700;">
+                                {{ rdv.dateHeure | date:'HH:mm' }}
+                              </span>
+                            </button>
+                          </ng-container>
+
+                          <!-- Annuler -->
+                          <div class="appointment-actions mt-2">
+                            <button class="btn btn-outline-danger btn-sm w-100"
+                                    (click)="annulerRendezVous(rdv.id)"
+                                    [disabled]="!peutAnnulerRendezVous(rdv)">
+                              <i class="fas fa-times me-1"></i>
+                              {{ langue === 'ar' ? 'إلغاء' : 'Annuler' }}
+                            </button>
+                          </div>
+
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Aucun RDV -->
+            <div *ngIf="!loading.rendezVous && getRendezVousFiltres().length === 0"
+                 class="empty-state-floral text-center py-4">
+              <div class="empty-floral-icon" aria-hidden="true">❀</div>
+              <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+              <p class="text-muted">{{ langue === 'ar' ? 'لا توجد مواعيد.' : 'Aucun rendez-vous trouvé.' }}</p>
+              <button class="btn btn-primary" (click)="prendreRendezVous()">
+                <i class="fas fa-calendar-plus me-2"></i>
+                {{ langue === 'ar' ? 'حجز موعد' : 'Prendre un rendez-vous' }}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ─────────────────────────────────
+           COLONNE DROITE : Analyses + Ordonnances
+      ───────────────────────────────── -->
+      <div class="col-lg-4">
+
+        <!-- ══════════ ANALYSES ══════════ -->
+        <div class="content-card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="fas fa-flask me-2 text-success"></i>
+              {{ langue === 'ar' ? 'تحاليلي' : 'Mes Analyses' }}
+            </h5>
+          </div>
+
+          <div class="card-body">
+
+            <!-- Filtres analyses -->
+            <div class="btn-group w-100 mb-3" role="group">
+              <button type="button" class="btn btn-outline-success"
+                      [class.active]="filtreAnalyses === 'tous'"
+                      (click)="filtrerAnalyses('tous')">
+                {{ langue === 'ar' ? 'الكل' : 'Toutes' }}
+              </button>
+              <button type="button" class="btn btn-outline-success"
+                      [class.active]="filtreAnalyses === 'en_cours'"
+                      (click)="filtrerAnalyses('en_cours')">
+                {{ langue === 'ar' ? 'قيد الإنجاز' : 'En cours' }}
+              </button>
+              <button type="button" class="btn btn-outline-success"
+                      [class.active]="filtreAnalyses === 'terminees'"
+                      (click)="filtrerAnalyses('terminees')">
+                {{ langue === 'ar' ? 'منجزة' : 'Terminées' }}
+              </button>
+            </div>
+
+            <!-- Chargement -->
+            <div *ngIf="loading.analyses" class="loading-state">
+              <div class="floral-spinner floral-spinner-sm" aria-hidden="true">✿</div>
+            </div>
+
+            <!-- Liste analyses -->
+            <div *ngIf="!loading.analyses && getAnalysesFiltrees().length > 0">
+              <div *ngFor="let analyse of getAnalysesFiltrees()" class="analyse-item card mb-2">
+                <div class="card-body p-3">
+                  <div class="row">
+                    <div class="col-md-8">
+                      <h6 class="card-title mb-2">{{ analyse.testMedecin }}</h6>
+                      <p class="mb-1">
+                        <i class="fas fa-user-md me-2 text-info"></i>
+                        Dr. {{ analyse.medecin?.prenom }} {{ analyse.medecin?.nom }}
+                      </p>
+                      <p class="mb-1" *ngIf="analyse.laboratoire">
+                        <i class="fas fa-flask me-2 text-primary"></i>
+                        <strong>Labo accepté :</strong> {{ analyse.laboratoire.nom }}
+                      </p>
+                      <p class="mb-1" *ngIf="analyse.testLabo">
+                        <i class="fas fa-chart-line me-2 text-success"></i>
+                        <strong>Résultat :</strong> {{ analyse.testLabo }}
+                      </p>
+                      <span *ngIf="!analyse.laboratoire" class="badge bg-secondary">
+                        {{ langue === 'ar' ? 'في انتظار المخبر' : 'En attente de labo' }}
+                      </span>
+                      <span *ngIf="analyse.laboratoire && !analyse.testLabo" class="badge bg-warning text-dark">
+                        {{ langue === 'ar' ? 'قيد التحليل' : 'En cours d\'analyse' }}
+                      </span>
+                      <span *ngIf="analyse.testLabo" class="badge bg-success">
+                        {{ langue === 'ar' ? 'منجزة' : 'Terminée' }}
+                      </span>
+                    </div>
+
+                    <div class="col-md-4 text-end d-flex flex-column gap-1">
+                      <button class="btn btn-outline-success btn-sm"
+                              (click)="voirDetailsAnalyse(analyse)">
+                        <i class="fas fa-eye me-1"></i>
+                        {{ langue === 'ar' ? 'عرض' : 'Voir détails' }}
+                      </button>
+                      <button *ngIf="analyse.resultatPdfPath"
+        class="btn btn-outline-primary btn-sm"
+        (click)="telechargerAnalysePDF(analyse)">
+  <i class="fas fa-download me-1"></i> PDF
+</button>
+ <button *ngIf="analyse.resultatPdfPath && !analyse.envoyeAuMedecin"
+          class="btn btn-success btn-sm"
+          (click)="envoyerAuMedecin(analyse)"
+          [disabled]="envoiEnCours">
+    <i class="fas fa-paper-plane me-1"></i>
+    {{ envoiEnCours ? 'Envoi...' : 'Envoyer au médecin' }}
+  </button>
+
+  <span *ngIf="analyse.envoyeAuMedecin" class="badge bg-success">
+    <i class="fas fa-check me-1"></i>
+    {{ langue === 'ar' ? 'أُرسل للطبيب' : 'Envoyé au médecin' }}
+  </span>
+                      <button class="btn btn-outline-danger btn-sm"
+                              (click)="supprimerAnalyse(analyse.id)">
+                        <i class="fas fa-trash me-1"></i>
+                        {{ langue === 'ar' ? 'حذف' : 'Supprimer' }}
+                      </button>
+                      <button *ngIf="!analyse.laboratoire && !aDesDevis(analyse.id)"
+                              class="btn btn-outline-info btn-sm"
+                              (click)="ouvrirEnvoiLabos(analyse)">
+                        <i class="fas fa-paper-plane me-1"></i>
+                        {{ langue === 'ar' ? 'إرسال للمخابر' : 'Envoyer aux labos' }}
+                      </button>
+                      <button class="btn btn-outline-warning btn-sm"
+        (click)="voirDevis(analyse)">
+  <i class="fas fa-file-invoice-dollar me-1"></i>
+  Voir les devis
+  <span class="badge bg-warning text-dark ms-1">
+    {{ devisParAnalyse[analyse.id]?.length || 0 }}
+  </span>
+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Aucune analyse -->
+            <div *ngIf="!loading.analyses && getAnalysesFiltrees().length === 0"
+                 class="empty-state-floral text-center py-3">
+              <div class="empty-floral-icon empty-floral-sm" aria-hidden="true">✾</div>
+              <i class="fas fa-flask fa-2x text-muted mb-2"></i>
+              <p class="text-muted small">Aucune analyse trouvée.</p>
+            </div>
+
+          </div>
+        </div>
+<!-- ══════════ MES RADIOS ══════════ -->
+<div class="content-card mb-4">
+  <div class="card-header">
+    <h5 class="mb-0">
+      <i class="fas fa-x-ray me-2 text-info"></i>
+      {{ langue === 'ar' ? 'أشعتي' : 'Mes Radios' }}
+    </h5>
+  </div>
+
+  <div class="card-body">
+
+    <!-- Filtres -->
+    <div class="btn-group w-100 mb-3" role="group">
+      <button type="button" class="btn btn-outline-info"
+              [class.active]="filtreRadios === 'tous'"
+              (click)="filtrerRadios('tous')">
+        {{ langue === 'ar' ? 'الكل' : 'Toutes' }}
+      </button>
+      <button type="button" class="btn btn-outline-info"
+              [class.active]="filtreRadios === 'en_cours'"
+              (click)="filtrerRadios('en_cours')">
+        {{ langue === 'ar' ? 'قيد الإنجاز' : 'En cours' }}
+      </button>
+      <button type="button" class="btn btn-outline-info"
+              [class.active]="filtreRadios === 'terminees'"
+              (click)="filtrerRadios('terminees')">
+        {{ langue === 'ar' ? 'منجزة' : 'Terminées' }}
+      </button>
+    </div>
+
+    <!-- Chargement -->
+    <div *ngIf="loading.radios" class="loading-state">
+      <div class="floral-spinner floral-spinner-sm" aria-hidden="true">✿</div>
+    </div>
+
+    <!-- Liste radios -->
+    <div *ngIf="!loading.radios && getRadiosFiltrees().length > 0">
+      <div *ngFor="let radio of getRadiosFiltrees()" class="card mb-2">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-md-8">
+              <h6 class="card-title mb-2">{{ radio.typeRadio }}</h6>
+              <p class="mb-1">
+                <i class="fas fa-user-md me-2 text-info"></i>
+                Dr. {{ radio.medecin?.prenom }} {{ radio.medecin?.nom }}
+              </p>
+              <p class="mb-1" *ngIf="radio.instructions">
+                <i class="fas fa-info-circle me-2 text-secondary"></i>
+                {{ radio.instructions }}
+              </p>
+              <p class="mb-1" *ngIf="radio.laboratoire">
+                <i class="fas fa-hospital me-2 text-primary"></i>
+                <strong>Centre :</strong> {{ radio.laboratoire.nom }}
+              </p>
+              <p class="mb-1" *ngIf="radio.priorite === 'URGENT'">
+                <span class="badge bg-danger">⚠ URGENT</span>
+              </p>
+              <span [class]="getStatutRadioBadge(radio.statut)">
+                {{ getStatutRadioLabel(radio.statut) }}
+              </span>
+            </div>
+
+            <div class="col-md-4 text-end d-flex flex-column gap-1">
+
+              <!-- Télécharger ordonnance PDF -->
+              <button class="btn btn-outline-primary btn-sm"
+                      (click)="telechargerRadioPDF(radio)">
+                <i class="fas fa-download me-1"></i>
+                PDF
+              </button>
+
+              <!-- Voir résultat -->
+             <button *ngIf="radio.resultat"
+        class="btn btn-outline-success btn-sm"
+        (click)="voirResultatRadio(radio)">
+  <i class="fas fa-eye me-1"></i>
+  {{ langue === 'ar' ? 'عرض النتيجة' : 'Voir résultat' }}
+</button>
+
+              <!-- Télécharger résultat -->
+              <button *ngIf="radio.resultat"
+                      class="btn btn-outline-info btn-sm"
+                      (click)="telechargerResultatRadio(radio)">
+                <i class="fas fa-download me-1"></i>
+                {{ langue === 'ar' ? 'تحميل النتيجة' : 'Résultat PDF' }}
+              </button>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aucune radio -->
+    <div *ngIf="!loading.radios && getRadiosFiltrees().length === 0"
+         class="empty-state-floral text-center py-3">
+      <div class="empty-floral-icon empty-floral-sm" aria-hidden="true">✾</div>
+      <i class="fas fa-x-ray fa-2x text-muted mb-2"></i>
+      <p class="text-muted small">
+        {{ langue === 'ar' ? 'لا توجد أشعة.' : 'Aucune radio trouvée.' }}
+      </p>
+    </div>
+
+  </div>
+</div>
+
+        <!-- ══════════ ORDONNANCES ══════════ -->
+        <div class="content-card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="fas fa-file-prescription me-2 text-primary"></i>
+              {{ langue === 'ar' ? 'وصفاتي الطبية' : 'Mes Ordonnances' }}
+            </h5>
+          </div>
+
+          <div class="card-body">
+
+            <!-- Filtres ordonnances -->
+            <div class="btn-group w-100 mb-3" role="group">
+              <button type="button" class="btn btn-outline-primary"
+                      [class.active]="filtreOrdonnance === 'tous'"
+                      (click)="filtrerOrdonnances('tous')">
+                {{ langue === 'ar' ? 'الكل' : 'Toutes' }}
+              </button>
+              <button type="button" class="btn btn-outline-primary"
+                      [class.active]="filtreOrdonnance === 'en_cours'"
+                      (click)="filtrerOrdonnances('en_cours')">
+                {{ langue === 'ar' ? 'قيد التنفيذ' : 'En cours' }}
+              </button>
+              <button type="button" class="btn btn-outline-primary"
+                      [class.active]="filtreOrdonnance === 'terminees'"
+                      (click)="filtrerOrdonnances('terminees')">
+                {{ langue === 'ar' ? 'منتهية' : 'Terminées' }}
+              </button>
+            </div>
+
+            <!-- Chargement -->
+            <div *ngIf="loading.ordonnances" class="loading-state">
+              <div class="floral-spinner floral-spinner-sm" aria-hidden="true">✿</div>
+            </div>
+
+            <!-- Liste ordonnances -->
+            <!-- Liste ordonnances -->
+<div *ngIf="!loading.ordonnances && getOrdonnancesFiltrees().length > 0">
+  <div *ngFor="let ordonnance of getOrdonnancesFiltrees()" class="ordonnance-item">
+    <div class="card mb-2">
+      <span class="card-petal card-petal-green" aria-hidden="true">✿</span>
+      <div class="card-body p-3">
+        <div class="row">
+          <div class="col-md-8">
+            <h6 class="card-title mb-2">{{ ordonnance.fiche }}</h6>
+            <p class="mb-2">
+              <i class="fas fa-user-md me-2 text-info"></i>
+              {{ langue === 'ar' ? 'د.' : 'Dr.' }} {{ ordonnance.medecin.prenom }} {{ ordonnance.medecin.nom }}
+            </p>
+            <p class="mb-2">
+              <i class="fas fa-calendar me-2 text-warning"></i>
+              {{ formaterDateCourte(ordonnance.dateEmission) }}
+            </p>
+            <p class="mb-2">
+  <i class="fas fa-info-circle me-2 text-secondary"></i>
+  <strong>{{ langue === 'ar' ? 'الحالة:' : 'Statut:' }}</strong>
+  <span [ngClass]="{
+    'text-info':    ordonnance.statu === 'EN_ATTENTE',
+    'text-primary': ordonnance.statu === 'ENVOYEE' || ordonnance.statu === 'envoyee',
+    'text-warning': ordonnance.statu === 'en_cours' || ordonnance.statu === 'EN_COURS',
+    'text-secondary': ordonnance.statu === 'terminée' || ordonnance.statu === 'TERMINEE'
+  }">
+    {{ ordonnance.statu === 'EN_ATTENTE' ? (langue === 'ar' ? 'في الانتظار' : 'En attente')
+     : ordonnance.statu === 'ENVOYEE' || ordonnance.statu === 'envoyee' ? (langue === 'ar' ? 'مرسلة' : 'Envoyée')
+     : ordonnance.statu === 'terminée' || ordonnance.statu === 'TERMINEE' ? (langue === 'ar' ? 'منتهية' : 'Terminée')
+     : (langue === 'ar' ? getStatutLabelAr(ordonnance.statu) : getStatutLabel(ordonnance.statu)) }}
+  </span>
+</p>
+ <p class="mb-2" *ngIf="ordonnance.pharmacie || aDevisAccepte(ordonnance.id)">
+  <i class="fas fa-clinic-medical me-2 text-success"></i>
+  <strong>{{ langue === 'ar' ? 'الصيدلية:' : 'Pharmacie:' }}</strong>
+  {{ ordonnance.pharmacie?.nom ?? getPharmacieAcceptee(ordonnance.id) }}
+</p>
+          </div>
+
+          <div class="col-md-4">
+            <div class="btn-group-vertical w-100 mb-2">
+
+              <!-- Boutons existants -->
+              <button class="btn btn-outline-primary btn-sm mb-1"
+                      (click)="voirDetailsOrdonnance(ordonnance)">
+                <i class="fas fa-eye me-1"></i>
+                {{ langue === 'ar' ? 'عرض' : 'Voir détails' }}
+              </button>
+
+              <button class="btn btn-outline-success btn-sm mb-1"
+                      (click)="telechargerOrdonnancePDF(ordonnance)">
+                <i class="fas fa-download me-1"></i>
+                PDF
+              </button>
+
+              <button class="btn btn-outline-danger btn-sm mb-1"
+                      (click)="supprimerOrdonnance(ordonnance.id)">
+                <i class="fas fa-trash me-1"></i>
+                {{ langue === 'ar' ? 'حذف' : 'Supprimer' }}
+              </button>
+
+             <!-- Bouton Livraison — visible seulement si pharmacie liée -->
+<button class="btn btn-outline-success btn-sm mb-1"
+        *ngIf="ordonnance.pharmacie || aDevisAccepte(ordonnance.id)"
+        (click)="ouvrirChoixAchat(ordonnance)">
+  <i class="fas fa-truck me-1"></i>
+  {{ langue === 'ar' ? 'توصيل' : 'Commander / Livraison' }}
+</button>
+
+              <!-- ✅ Nouveau bouton : Envoyer aux pharmacies -->
+             <button class="btn btn-outline-warning btn-sm mb-1"
+        *ngIf="!aDevisAccepte(ordonnance.id) && ordonnance.statu !== 'terminée'"
+        (click)="ouvrirEnvoiPharmacies(ordonnance)">
+  <i class="fas fa-paper-plane me-1"></i>
+  {{ langue === 'ar' ? 'إرسال للصيدليات' : 'Envoyer aux pharmacies' }}
+</button>
+
+              <!-- ✅ Nouveau bouton : Voir devis -->
+ <button class="btn btn-outline-info btn-sm mb-1"
+        (click)="voirDevisPharmacie(ordonnance)">
+  <i class="fas fa-file-invoice-dollar me-1"></i>
+  Voir devis
+</button>
+
+            </div>
+
+            <!-- Sélecteur pharmacie (existant) -->
+            <div class="pharmacie-selector mb-2" 
+     *ngIf="!ordonnance.pharmacie && !aDevisAccepte(ordonnance.id)">
+  <select class="form-select form-select-sm"
+          #pharmacieSelect
+          (change)="envoyerOrdonnanceAPharmacie(ordonnance, +pharmacieSelect.value)">
+    <option value="">{{ langue === 'ar' ? 'اختر صيدلية' : 'Choisir une pharmacie' }}</option>
+    <option *ngFor="let pharmacie of pharmacies" [value]="pharmacie.id">
+      {{ pharmacie.nom }} - {{ pharmacie.adresse }}
+    </option>
+  </select>
+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL : Sélectionner pharmacies ══════ -->
+<!-- ══════ MODAL : Sélectionner pharmacies ══════ -->
+<!-- ══════ MODAL : Sélectionner pharmacies ══════ -->
+<div class="modal fade" [class.show]="showEnvoiPharmaciesModal"
+     [style.display]="showEnvoiPharmaciesModal ? 'block' : 'none'"
+     style="z-index: 1055;"
+     tabindex="-1">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-paper-plane me-2"></i>
+          {{ langue === 'ar' ? 'اختر الصيدليات' : 'Sélectionner les pharmacies' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="showEnvoiPharmaciesModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted mb-3">
+          {{ langue === 'ar' ? 'وصفة:' : 'Ordonnance :' }}
+          <strong>{{ selectedOrdonnanceForEnvoi?.fiche }}</strong>
+        </p>
+        <div *ngFor="let pharmacie of pharmacies" class="form-check mb-2">
+          <input class="form-check-input"
+                 type="checkbox"
+                 [id]="'ph-' + pharmacie.id"
+                 [checked]="pharmaciesSelectionnees.includes(pharmacie.id)"
+                 (click)="$event.stopPropagation(); togglePharmacieSelection(pharmacie.id)">
+          <label class="form-check-label" [for]="'ph-' + pharmacie.id">
+            {{ pharmacie.nom }} — {{ pharmacie.adresse }}
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer border-top">
+        <button class="btn btn-secondary rounded-pill px-4"
+                (click)="showEnvoiPharmaciesModal = false">
+          <i class="fas fa-times me-1"></i> Annuler
+        </button>
+        <button class="btn btn-primary rounded-pill px-4"
+                [disabled]="pharmaciesSelectionnees.length === 0"
+                (click)="confirmerEnvoiPharmacies()">
+          <i class="fas fa-check me-1"></i>
+          Envoyer ({{ pharmaciesSelectionnees.length }})
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"
+     style="z-index: 1050;"
+     *ngIf="showEnvoiPharmaciesModal"
+     (click)="showEnvoiPharmaciesModal = false"></div>
+
+
+        <!-- ══════════ MES LIVRAISONS PHARMACIE ══════════ -->
+        <div class="content-card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="fas fa-truck me-2"></i>
+              Mes Livraisons Pharmacie
+            </h5>
+          </div>
+          <div class="card-body">
+
+            <div *ngIf="mesLivraisons.length === 0" class="empty-state-floral text-center py-4">
+              <div class="empty-floral-icon empty-floral-sm" aria-hidden="true">❁</div>
+              <i class="fas fa-truck fa-2x text-muted mb-2 d-block opacity-25"></i>
+              <p class="text-muted small">Aucune livraison trouvée.</p>
+            </div>
+
+            <div class="row g-3" *ngIf="mesLivraisons.length > 0">
+              <div class="col-12" *ngFor="let liv of mesLivraisons">
+                <div class="livraison-card-patient"
+                     [ngClass]="{
+                       'livraison-attente':  liv.statut === 'EN_ATTENTE',
+                       'livraison-assignee': liv.statut === 'ASSIGNEE',
+                       'livraison-cours':    liv.statut === 'EN_COURS',
+                       'livraison-livree':   liv.statut === 'LIVREE',
+                       'livraison-annulee':  liv.statut === 'ANNULEE'
+                     }">
+                  <div class="livraison-card-header">
+                    <span class="fw-bold">Livraison #{{ liv.id }}</span>
+                    <span class="badge"
+                          [ngClass]="{
+                            'bg-warning text-dark': liv.statut === 'EN_ATTENTE',
+                            'bg-info':              liv.statut === 'ASSIGNEE',
+                            'bg-primary':           liv.statut === 'EN_COURS',
+                            'bg-success':           liv.statut === 'LIVREE',
+                            'bg-danger':            liv.statut === 'ANNULEE'
+                          }">
+                      {{ liv.statut }}
+                    </span>
+                  </div>
+                  <div class="livraison-card-body">
+                    <p class="mb-1"><strong>Pharmacie :</strong> {{ liv.pharmacie?.nom }}</p>
+                    <p class="mb-1"><strong>Adresse :</strong> {{ liv.adresseLivraison }}</p>
+                    <p class="mb-1"><strong>Paiement :</strong>
+                      <span [ngClass]="liv.modePaiement === 'EN_LIGNE' ? 'text-primary' : 'text-success'">
+  {{ liv.modePaiement === 'EN_LIGNE' ? 'En ligne' : 'À la livraison' }}
+</span>
+                    </p>
+                    <p class="mb-1" *ngIf="liv.livreur">
+                      <strong>Livreur :</strong> {{ liv.livreur.prenom }} {{ liv.livreur.nom }}
+                    </p>
+                    <p class="mb-1" *ngIf="liv.prixLivraison">
+                      <strong>Frais :</strong> {{ liv.prixLivraison }} DT
+                    </p>
+                  </div>
+                 <!-- Payer maintenant -->
+<div class="livraison-card-footer"
+     *ngIf="liv.modePaiement === 'EN_LIGNE' && liv.statut === 'LIVREE' && !liv.paye">
+  <button class="btn btn-primary btn-sm w-100"
+          (click)="payerLivraison(liv)">
+    <i class="fas fa-credit-card me-1"></i> Payer maintenant
+  </button>
+</div>
+
+<!-- Payé -->
+<div class="livraison-card-footer livraison-paid" *ngIf="liv.paye">
+  <i class="fas fa-check-circle me-1"></i> Payé
+</div>
+
+<!-- ✅ Facture — visible si LIVREE (indépendant du paiement) -->
+<div class="livraison-card-footer" *ngIf="liv.statut === 'LIVREE'">
+  <button class="btn btn-outline-secondary btn-sm w-100"
+          (click)="telechargerFactureLivraison(liv)">
+    <i class="fas fa-file-invoice me-1"></i> Télécharger Facture
+  </button>
+</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+      <!-- fin col-lg-4 -->
+       <!-- ══════ MODAL : Devis pharmacies ══════ -->
+<div class="modal fade" [class.show]="showDevisPharmacieModal"
+     [style.display]="showDevisPharmacieModal ? 'block' : 'none'"
+     style="z-index: 1055;"
+     tabindex="-1">
+  <div class="modal-dialog modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-file-invoice-dollar me-2"></i>
+          Devis des pharmacies
+        </h5>
+        <button type="button" class="btn-close"
+                (click)="showDevisPharmacieModal = false"></button>
+      </div>
+      <div class="modal-body" *ngIf="selectedOrdonnanceForDevis">
+        <p class="mb-3">
+          Ordonnance : <strong>{{ selectedOrdonnanceForDevis.fiche }}</strong>
+        </p>
+        <div *ngIf="(devisParOrdonnance[selectedOrdonnanceForDevis.id] ?? []).length === 0"
+             class="text-center text-muted py-3">
+          <i class="fas fa-hourglass-half fa-2x mb-2"></i>
+          <p>Aucune pharmacie contactée.</p>
+        </div>
+        <div *ngFor="let devis of devisParOrdonnance[selectedOrdonnanceForDevis.id]"
+             class="card mb-2"
+             [ngClass]="{
+               'border-success':   devis.statut === 'ACCEPTE',
+               'border-danger':    devis.statut === 'REFUSE',
+               'border-warning':   devis.statut === 'EN_ATTENTE' && devis.prixTotal,
+               'border-secondary': devis.statut === 'EN_ATTENTE' && !devis.prixTotal
+             }">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-md-7">
+                <h6 class="mb-1">{{ devis.pharmacie.nom }}</h6>
+                <p *ngIf="!devis.prixTotal" class="text-muted mb-0">
+                  <i class="fas fa-clock me-1"></i> En attente de réponse...
+                </p>
+                <ng-container *ngIf="devis.prixTotal">
+                  <p class="mb-1"><strong>Prix total :</strong> {{ devis.prixTotal }} DT</p>
+                  <p class="mb-1"><strong>Disponible dans :</strong> {{ devis.delaiJours }} jour(s)</p>
+                  <p class="mb-1">
+                    <strong>Disponibilité :</strong>
+                    {{ devis.disponible ? 'Tous les médicaments disponibles' : 'Certains médicaments introuvables' }}
+                  </p>
+                  <p *ngIf="devis.remarque" class="mb-0 text-muted">{{ devis.remarque }}</p>
+                </ng-container>
+              </div>
+              <div class="col-md-5 text-end">
+                <span class="badge mb-2 d-block" [ngClass]="getDevisBadge(devis.statut)">
+                  {{ getDevisStatutTexte(devis.statut) }}
+                </span>
+                <button *ngIf="devis.statut === 'EN_ATTENTE' && devis.prixTotal"
+                        class="btn btn-success btn-sm"
+                        (click)="accepterDevisPharmacie(selectedOrdonnanceForDevis.id, devis.pharmacie.id)">
+                  <i class="fas fa-check me-1"></i> Choisir cette pharmacie
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary"
+                (click)="showDevisPharmacieModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"
+     style="z-index: 1050;"
+     *ngIf="showDevisPharmacieModal"
+     (click)="showDevisPharmacieModal = false"></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       MODAL : Envoyer aux laboratoires
+  ══════════════════════════════════════ -->
+<div class="modal fade" [class.show]="showEnvoiLabosModal"
+     [style.display]="showEnvoiLabosModal ? 'block' : 'none'"
+     style="z-index: 1055;"
+     tabindex="-1">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-paper-plane me-2"></i>
+          Sélectionner les laboratoires
+        </h5>
+        <button type="button" class="btn-close" (click)="showEnvoiLabosModal = false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted mb-3">
+          Analyse : <strong>{{ selectedAnalyseForEnvoi?.testMedecin }}</strong>
+        </p>
+        <div *ngFor="let labo of laboratoires" class="form-check mb-2">
+          <input class="form-check-input" type="checkbox"
+                 [id]="'labo-' + labo.id"
+                 [checked]="labosSelectionnes.includes(labo.id)"
+                 (click)="$event.stopPropagation(); toggleLaboSelection(labo.id)">
+          <label class="form-check-label" [for]="'labo-' + labo.id">
+            {{ labo.nom }} — {{ labo.adresse }}
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showEnvoiLabosModal = false">Annuler</button>
+        <button class="btn btn-success"
+                [disabled]="labosSelectionnes.length === 0"
+                (click)="confirmerEnvoiLabos()">
+          <i class="fas fa-paper-plane me-1"></i>
+          Envoyer ({{ labosSelectionnes.length }} labo(s))
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"
+     style="z-index: 1050;"
+     *ngIf="showEnvoiLabosModal"
+     (click)="showEnvoiLabosModal = false"></div>
+
+
+  <!-- ══════════════════════════════════════
+       MODAL : Devis reçus
+  ══════════════════════════════════════ -->
+<div class="modal fade" [class.show]="showDevisModal"
+     [style.display]="showDevisModal ? 'block' : 'none'"
+     style="z-index: 1055;"
+     tabindex="-1">
+  <div class="modal-dialog modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-file-invoice-dollar me-2"></i>
+          Devis reçus
+        </h5>
+        <button type="button" class="btn-close" (click)="showDevisModal = false"></button>
+      </div>
+      <div class="modal-body" *ngIf="selectedAnalyseForDevis">
+        <p class="mb-3">
+          Analyse : <strong>{{ selectedAnalyseForDevis.testMedecin }}</strong>
+        </p>
+        <div *ngIf="tousDevisVides(selectedAnalyseForDevis.id)"
+             class="text-center text-muted py-3">
+          <i class="fas fa-hourglass-half fa-2x mb-2"></i>
+          <p>Les laboratoires n'ont pas encore rempli leurs devis.</p>
+        </div>
+        <div *ngFor="let devis of devisParAnalyse[selectedAnalyseForDevis.id]"
+             class="card mb-2"
+             [ngClass]="{
+               'border-success': devis.statut === 'ACCEPTE',
+               'border-danger':  devis.statut === 'REFUSE',
+               'border-warning': devis.statut === 'EN_ATTENTE' && devis.prix
+             }">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-md-7">
+                <h6 class="mb-1">{{ devis.laboratoire.nom }}</h6>
+                <p *ngIf="!devis.prix" class="text-muted mb-0">
+                  <i class="fas fa-clock me-1"></i>
+                  En attente de réponse du laboratoire...
+                </p>
+                <ng-container *ngIf="devis.prix">
+                  <p class="mb-1">
+                    <i class="fas fa-tag me-1 text-success"></i>
+                    <strong>Prix :</strong> {{ devis.prix }} DT
+                  </p>
+                  <p class="mb-1">
+                    <i class="fas fa-clock me-1 text-primary"></i>
+                    <strong>Durée :</strong> {{ devis.dureeHeures }}h
+                  </p>
+                  <p *ngIf="devis.remarque" class="mb-0 text-muted">
+                    <i class="fas fa-comment me-1"></i>{{ devis.remarque }}
+                  </p>
+                </ng-container>
+              </div>
+              <div class="col-md-5 text-end">
+                <span class="badge mb-2 d-block" [ngClass]="getDevisBadge(devis.statut)">
+                  {{ getDevisStatutTexte(devis.statut) }}
+                </span>
+                <button *ngIf="devis.statut === 'EN_ATTENTE' && devis.prix"
+                        class="btn btn-success btn-sm"
+                        (click)="accepterDevis(selectedAnalyseForDevis.id, devis.laboratoire.id)">
+                  <i class="fas fa-check me-1"></i>
+                  Choisir ce laboratoire
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showDevisModal = false">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"
+     style="z-index: 1050;"
+     *ngIf="showDevisModal"
+     (click)="showDevisModal = false"></div>
+
+<!-- ══════ MODAL : Choix achat ══════ -->
+<div class="modal fade show d-block modal-backdrop-custom"
+     *ngIf="showChoixAchatModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+
+      <!-- Header -->
+      <div class="modal-header bg-primary text-white rounded-top-4">
+        <h5 class="modal-title">
+          <i class="fas fa-shopping-bag me-2"></i>
+          Mode de réception des médicaments
+        </h5>
+        <button type="button" class="btn-close btn-close-white"
+                (click)="fermerChoixAchat()"></button>
+      </div>
+
+      <!-- Body scrollable -->
+      <div class="modal-body p-4">
+
+        <p class="text-muted mb-4">
+          <strong>Ordonnance :</strong> {{ ordonnanceLivraisonSelectionnee?.fiche || ordonnanceLivraisonSelectionnee?.descriptionOrd || '—' }}<br>
+          <strong>Pharmacie :</strong> {{ ordonnanceLivraisonSelectionnee?.pharmacie?.nom || '—' }}
+        </p>
+
+        <!-- Choix mode -->
+        <div class="d-flex gap-3 justify-content-center">
+          <div class="choice-card text-center p-4 border rounded-3 cursor-pointer"
+               [class.selected]="modeAchat === 'retrait'"
+               (click)="modeAchat = 'retrait'">
+            <i class="fas fa-store fa-2x text-primary mb-2 d-block"></i>
+            <strong>Retrait en pharmacie</strong>
+            <p class="small text-muted mt-1 mb-0">Venez chercher vos médicaments</p>
+          </div>
+          <div class="choice-card text-center p-4 border rounded-3 cursor-pointer"
+               [class.selected]="modeAchat === 'livraison'"
+               (click)="modeAchat = 'livraison'">
+            <i class="fas fa-truck fa-2x text-success mb-2 d-block"></i>
+            <strong>Livraison à domicile</strong>
+            <p class="small text-muted mt-1 mb-0">Recevez chez vous</p>
+          </div>
+        </div>
+
+        <!-- Formulaire livraison -->
+        <div *ngIf="modeAchat === 'livraison'" class="mt-4 fade-in">
+          <hr>
+          <h6 class="mb-3">
+            <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+            Informations de livraison
+          </h6>
+          <div class="mb-3">
+            <label class="form-label">Adresse de livraison <span class="text-danger">*</span></label>
+            <input type="text" class="form-control"
+                   placeholder="Ex: 12 Rue de la Paix, Tunis"
+                   [(ngModel)]="adresseLivraison" name="adresseLivraison"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Téléphone de contact <span class="text-danger">*</span></label>
+            <input type="text" class="form-control"
+                   placeholder="Ex: +216 XX XXX XXX"
+                   [(ngModel)]="telephoneLivraison" name="telephoneLivraison"/>
+          </div>
+          <hr>
+          <h6 class="mb-3">
+            <i class="fas fa-credit-card me-2 text-primary"></i>
+            Mode de paiement
+          </h6>
+          <div class="d-flex gap-3">
+            <div class="choice-card text-center p-3 border rounded-3 cursor-pointer flex-fill"
+                 [class.selected]="modePaiement === 'en_ligne'"
+                 (click)="modePaiement = 'en_ligne'">
+              <i class="fas fa-credit-card fa-xl text-primary mb-1 d-block"></i>
+              <strong class="small">Paiement en ligne</strong>
+              <p class="small text-muted mb-0">Via Stripe</p>
+            </div>
+            <div class="choice-card text-center p-3 border rounded-3 cursor-pointer flex-fill"
+                 [class.selected]="modePaiement === 'sur_place'"
+                 (click)="modePaiement = 'sur_place'">
+              <i class="fas fa-money-bill-wave fa-xl text-success mb-1 d-block"></i>
+              <strong class="small">Paiement à la livraison</strong>
+              <p class="small text-muted mb-0">Cash au livreur</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ✅ Boutons dans le body pour être visibles au scroll -->
+      <!-- Remplace la div des boutons à la fin du modal-body par ceci : -->
+<div class="d-flex gap-2 justify-content-end mt-4 pt-3 border-top">
+  <button class="btn btn-secondary rounded-pill px-4" (click)="fermerChoixAchat()">
+    <i class="fas fa-times me-1"></i> Annuler
+  </button>
+  <button class="btn btn-primary rounded-pill px-4"
+          (click)="confirmerChoixAchat()"
+          [disabled]="!modeAchat || (modeAchat === 'livraison' &&
+                     (!adresseLivraison || !telephoneLivraison || !modePaiement))">
+    <i class="fas fa-check me-1"></i> Confirmer
+  </button>
+</div>
+
+      </div>
+      <!-- ✅ modal-footer supprimé -->
+
+    </div>
+  </div>
+</div>
+
+
+  <!-- ══════════════════════════════════════
+       MODAL DÉTAIL ANALYSE
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" *ngIf="showModalDetailsAnalyse" (click)="fermerDetailsAnalyse()">
+    <div class="modal-details-card" (click)="$event.stopPropagation()">
+      <div class="modal-details-header">
+        <h4>
+          <i class="fas fa-flask me-2"></i>
+          {{ langue === 'ar' ? 'تفاصيل التحليل رقم #' : 'Détails de l\'Analyse #' }}{{ analyseSelectionnee?.id }}
+        </h4>
+        <button class="btn-close-modal" (click)="fermerDetailsAnalyse()">✖</button>
+      </div>
+      <div class="modal-floral-strip" aria-hidden="true">
+        <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+        <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+        <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+      </div>
+      <div class="modal-details-body" *ngIf="analyseSelectionnee">
+        <div class="detail-section">
+          <span [ngClass]="getStatutAnalyseBadgeClass(analyseSelectionnee)">
+            {{ langue === 'ar' ? getStatutAnalyseAr(analyseSelectionnee) : getStatutAnalyse(analyseSelectionnee) }}
+          </span>
+        </div>
+        <div class="detail-section">
+          <h6 class="section-title">
+            <i class="fas fa-stethoscope me-2 text-primary"></i>
+            {{ langue === 'ar' ? 'وصف الطبيب' : 'Prescription médicale' }}
+          </h6>
+          <div class="detail-row">
+            <span class="detail-label">{{ langue === 'ar' ? 'الفحص المطلوب:' : 'Test prescrit :' }}</span>
+            <span class="detail-value">{{ analyseSelectionnee.testMedecin }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">{{ langue === 'ar' ? 'الطبيب:' : 'Médecin :' }}</span>
+            <span class="detail-value">
+              {{ langue === 'ar' ? 'د.' : 'Dr.' }} {{ analyseSelectionnee.medecin?.prenom }} {{ analyseSelectionnee.medecin?.nom }}
+            </span>
+          </div>
+        </div>
+        <div class="detail-section" *ngIf="analyseSelectionnee.laboratoire">
+          <h6 class="section-title">
+            <i class="fas fa-microscope me-2 text-success"></i>
+            {{ langue === 'ar' ? 'المخبر' : 'Laboratoire' }}
+          </h6>
+          <div class="detail-row">
+            <span class="detail-label">{{ langue === 'ar' ? 'الاسم:' : 'Nom :' }}</span>
+            <span class="detail-value">{{ analyseSelectionnee.laboratoire.nom }}</span>
+          </div>
+          <div class="detail-row" *ngIf="analyseSelectionnee.laboratoire.adresse">
+            <span class="detail-label">{{ langue === 'ar' ? 'العنوان:' : 'Adresse :' }}</span>
+            <span class="detail-value">{{ analyseSelectionnee.laboratoire.adresse }}</span>
+          </div>
+        </div>
+        <div class="detail-section">
+          <h6 class="section-title">
+            <i class="fas fa-chart-line me-2 text-info"></i>
+            {{ langue === 'ar' ? 'نتيجة المخبر' : 'Résultat du laboratoire' }}
+          </h6>
+          <div *ngIf="analyseSelectionnee.testLabo; else pasDeResultat">
+            <div class="result-box">{{ analyseSelectionnee.testLabo }}</div>
+          </div>
+          <ng-template #pasDeResultat>
+            <div class="result-pending">
+              <i class="fas fa-hourglass-half me-2"></i>
+              {{ langue === 'ar' ? 'النتيجة قيد الانتظار...' : 'Résultat en attente...' }}
+            </div>
+          </ng-template>
+        </div>
+      </div>
+      <div class="modal-details-footer">
+       <!-- ✅ Même correction dans le modal -->
+<button class="btn btn-outline-primary btn-sm"
+        *ngIf="analyseSelectionnee?.resultatPdfPath"
+        (click)="telechargerAnalysePDF(analyseSelectionnee!); fermerDetailsAnalyse()">
+  <i class="fas fa-download me-1"></i>
+  {{ langue === 'ar' ? 'تحميل PDF' : 'Télécharger PDF' }}
+</button>
+        <button class="btn btn-secondary btn-sm" (click)="fermerDetailsAnalyse()">
+          {{ langue === 'ar' ? 'إغلاق' : 'Fermer' }}
+        </button>
+        
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       MODAL DÉTAIL ORDONNANCE
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" *ngIf="showModalDetailsOrdonnance" (click)="fermerDetailsOrdonnance()">
+    <div class="modal-details-card modal-ordonnance" (click)="$event.stopPropagation()">
+      <div class="modal-details-header modal-ord-header">
+        <h4>
+          <i class="fas fa-file-prescription me-2"></i>
+          {{ langue === 'ar' ? 'الوصفة الطبية رقم #' : 'Ordonnance #' }}{{ ordonnanceSelectionnee?.id }}
+        </h4>
+        <button class="btn-close-modal" (click)="fermerDetailsOrdonnance()">✖</button>
+      </div>
+      <div class="modal-floral-strip modal-floral-green" aria-hidden="true">
+        <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+        <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+        <span>✿</span><span>❀</span><span>✾</span><span>❁</span>
+      </div>
+      <div class="modal-details-body" *ngIf="ordonnanceSelectionnee">
+        <div class="detail-section">
+          <span [ngClass]="getStatutOrdonnanceBadgeClass(ordonnanceSelectionnee)">
+            {{ langue === 'ar' ? getStatutLabelAr(ordonnanceSelectionnee.statu) : getStatutLabel(ordonnanceSelectionnee.statu) }}
+          </span>
+        </div>
+        <div class="detail-section">
+          <h6 class="section-title">
+            <i class="fas fa-user-md me-2 text-primary"></i>
+            {{ langue === 'ar' ? 'المعلومات الطبية' : 'Informations médicales' }}
+          </h6>
+          <div class="detail-row">
+            <span class="detail-label">{{ langue === 'ar' ? 'الطبيب:' : 'Médecin :' }}</span>
+            <span class="detail-value">
+              {{ langue === 'ar' ? 'د.' : 'Dr.' }} {{ ordonnanceSelectionnee.medecin?.prenom }} {{ ordonnanceSelectionnee.medecin?.nom }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">{{ langue === 'ar' ? 'تاريخ الإصدار:' : 'Date d\'émission :' }}</span>
+            <span class="detail-value">{{ formaterDateCourte(ordonnanceSelectionnee.dateEmission) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">{{ langue === 'ar' ? 'الوصف:' : 'Description :' }}</span>
+            <span class="detail-value">{{ ordonnanceSelectionnee.fiche || '---' }}</span>
+          </div>
+        </div>
+        <div class="detail-section"
+             *ngIf="ordonnanceSelectionnee.medicaments && ordonnanceSelectionnee.medicaments.length > 0">
+          <h6 class="section-title">
+            <i class="fas fa-pills me-2 text-warning"></i>
+            {{ langue === 'ar' ? 'الأدوية الموصوفة' : 'Médicaments prescrits' }}
+          </h6>
+          <div class="medicament-list">
+            <div class="medicament-item"
+                 *ngFor="let med of ordonnanceSelectionnee.medicaments; let i = index">
+              <span class="med-number">{{ i + 1 }}</span>
+              <span class="med-name">{{ med }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="detail-section" *ngIf="ordonnanceSelectionnee.instructions">
+          <h6 class="section-title">
+            <i class="fas fa-info-circle me-2 text-info"></i>
+            {{ langue === 'ar' ? 'التعليمات' : 'Instructions' }}
+          </h6>
+          <div class="result-box ord-instructions">{{ ordonnanceSelectionnee.instructions }}</div>
+        </div>
+        <div class="detail-section" *ngIf="ordonnanceSelectionnee.pharmacie">
+          <h6 class="section-title">
+            <i class="fas fa-clinic-medical me-2 text-success"></i>
+            {{ langue === 'ar' ? 'الصيدلية المخصصة' : 'Pharmacie assignée' }}
+          </h6>
+          <div class="detail-row">
+            <span class="detail-label">{{ langue === 'ar' ? 'الاسم:' : 'Nom :' }}</span>
+            <span class="detail-value">{{ ordonnanceSelectionnee.pharmacie.nom }}</span>
+          </div>
+          <div class="detail-row" *ngIf="ordonnanceSelectionnee.pharmacie.adresse">
+            <span class="detail-label">{{ langue === 'ar' ? 'العنوان:' : 'Adresse :' }}</span>
+            <span class="detail-value">{{ ordonnanceSelectionnee.pharmacie.adresse }}</span>
+          </div>
+        </div>
+        <div class="detail-section" *ngIf="!ordonnanceSelectionnee.pharmacie">
+          <div class="result-pending">
+            <i class="fas fa-store me-2"></i>
+            {{ langue === 'ar' ? 'لم يتم تخصيص صيدلية بعد' : 'Aucune pharmacie assignée pour le moment' }}
+          </div>
+        </div>
+      </div>
+      <div class="modal-details-footer">
+        <button class="btn btn-outline-success btn-sm"
+                (click)="telechargerOrdonnancePDF(ordonnanceSelectionnee!); fermerDetailsOrdonnance()">
+          <i class="fas fa-download me-1"></i>
+          {{ langue === 'ar' ? 'تحميل PDF' : 'Télécharger PDF' }}
+        </button>
+        <button class="btn btn-secondary btn-sm" (click)="fermerDetailsOrdonnance()">
+          {{ langue === 'ar' ? 'إغلاق' : 'Fermer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

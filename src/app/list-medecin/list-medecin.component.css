@@ -1,0 +1,133 @@
+/* Background */
+.app-bg {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Layout */
+.app-wrapper {
+  padding: 30px;
+}
+
+.content-wrapper {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.content-area {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Title */
+.title-section {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* Card */
+.card-box {
+  margin-top: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.card-header-box {
+  background: #4a6cf7;
+  color: white;
+  padding: 15px;
+  font-weight: bold;
+}
+
+.card-body-box {
+  padding: 20px;
+}
+
+/* Table */
+.table-container {
+  overflow-x: auto;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.custom-table th {
+  background: #f5f6fa;
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.custom-table td {
+  padding: 12px;
+  border-top: 1px solid #eee;
+}
+
+.custom-table tr:hover {
+  background: #f9f9f9;
+}
+
+/* Buttons */
+.action-buttons button {
+  margin-right: 5px;
+}
+
+.btn-delete {
+  background: #ff4d4d;
+  border: none;
+  padding: 6px 12px;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-disable {
+  background: #ffa500;
+  border: none;
+  padding: 6px 12px;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-enable {
+  background: #00c853;
+  border: none;
+  padding: 6px 12px;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* Hover effects */
+button:hover {
+  opacity: 0.8;
+  transition: 0.3s;
+}
+/* Étoiles */
+.star-rating {
+    display: inline-flex;
+    gap: 0.15rem;
+}
+
+/* Étoiles lecture — neutralise tout style global */
+.star-rating .fa-star {
+  transform: none !important;
+  transition: none !important;
+  cursor: default !important;
+  font-size: 16px !important;
+  margin-right: 2px !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+}.fa-star-fix {
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  cursor: default !important;
+}

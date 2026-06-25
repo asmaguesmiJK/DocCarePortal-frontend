@@ -1,0 +1,506 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+
+/* ============================================
+   PAGE PRISE RENDEZ-VOUS - Design Moderne
+   ============================================ */
+.mc-slide {
+  width: 100%;
+  height: 320px;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* ← centre horizontalement */
+  padding: 0 60px;
+  position: relative;
+  color: #fff;
+}
+
+.mc-slide {
+  width: 100%;
+  height: 320px;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 60px;
+  position: relative;
+  color: #fff;
+}
+
+.mc-slide-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(42, 52, 140, 0.72);
+}
+
+.mc-slide-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center; /* ← centre le texte */
+  text-align: center;  /* ← aligne le texte au centre */
+}
+
+.mc-header-date {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: #fff;
+}
+
+.mc-header-greeting {
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.mc-header-sub {
+  font-size: 15px;
+  opacity: 0.8;
+  margin: 0;
+  color: #fff;
+  font-weight: 500;
+}
+
+.mc-header-right {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mc-avatar {
+  width: 52px;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #fff;
+  backdrop-filter: blur(4px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.mc-bell {
+  width: 44px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #fff;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mc-bell:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+.mc-slider {
+  width: 100vw;
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  margin-left: calc(-50vw + 50%); /* annule tout padding parent éventuel */
+}
+.prise-rendezvous {
+  font-family: 'Nunito', sans-serif;
+  padding: 40px 0;
+  background: #f0f2f8;
+  min-height: calc(100vh - 200px);
+}
+
+/* Container centré */
+.prise-rendezvous .container {
+  max-width: 900px;
+}
+
+/* Carte principale */
+.prise-rendezvous .card {
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Header de la carte */
+.card-header {
+  background: linear-gradient(135deg, #4a5adb 0%, #3d4bc7 100%) !important;
+  padding: 24px 28px;
+  border: none;
+}
+
+.card-header h3 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-header i {
+  font-size: 24px;
+}
+
+/* Corps de la carte */
+.card-body {
+  padding: 32px;
+}
+
+/* Alertes */
+.alert {
+  border: none;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.alert-danger {
+  background: #feecec;
+  color: #a12020;
+}
+
+.alert-success {
+  background: #e6f9f2;
+  color: #0a7a50;
+}
+
+.alert i {
+  font-size: 18px;
+}
+
+.btn-close {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.btn-close:hover {
+  opacity: 1;
+}
+
+/* Formulaire */
+.form-group {
+  margin-bottom: 28px;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e2350;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-label i {
+  color: #4a5adb;
+}
+
+.form-control {
+  border: 2px solid #e8eaf5;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-family: 'Nunito', sans-serif;
+  color: #1e2350;
+  background: #f8f9fe;
+  transition: all 0.2s;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #4a5adb;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(74, 90, 219, 0.1);
+}
+
+.form-text {
+  font-size: 13px;
+  color: #aab0cc;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-text i {
+  color: #4a5adb;
+}
+
+/* Loading */
+.text-center.py-4 {
+  padding: 40px 0;
+}
+
+.spinner-border {
+  width: 48px;
+  height: 48px;
+  border-width: 4px;
+  color: #4a5adb !important;
+}
+
+.text-muted {
+  color: #aab0cc !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Titre section créneaux */
+h4 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e2350;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+h4 i {
+  color: #4a5adb;
+}
+
+/* Cartes de créneaux */
+.row .col-md-6 {
+  margin-bottom: 20px;
+}
+
+.row .card {
+  border-radius: 16px;
+  border: 2px solid transparent;
+  transition: all 0.3s;
+  height: 100%;
+}
+
+.row .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Bordures colorées par statut */
+.border-success {
+  border-color: #10b981 !important;
+}
+
+.border-warning {
+  border-color: #f59e0b !important;
+}
+
+.border-secondary {
+  border-color: #94a3b8 !important;
+}
+
+.border-primary {
+  border-color: #4a5adb !important;
+}
+
+.row .card-body {
+  padding: 20px;
+}
+
+/* Titre du créneau */
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e2350;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title i {
+  color: #4a5adb;
+}
+
+/* Badge de statut */
+.badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bg-success {
+  background: #e6f9f2 !important;
+  color: #0a7a50 !important;
+}
+
+.bg-warning {
+  background: #fef8ec !important;
+  color: #92400e !important;
+}
+
+.bg-secondary {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+}
+
+.bg-primary {
+  background: #eef0fb !important;
+  color: #3a4299 !important;
+}
+
+/* Date */
+.card-text {
+  font-size: 13px;
+  color: #aab0cc;
+  margin: 12px 0;
+  font-weight: 600;
+}
+
+/* Alert info patient */
+.alert-warning {
+  background: #fef8ec;
+  color: #92400e;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.alert-warning i {
+  color: #f59e0b;
+}
+
+/* Boutons */
+.d-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn {
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #4a5adb 0%, #3d4bc7 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(74, 90, 219, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(74, 90, 219, 0.45);
+}
+
+.btn-outline-danger {
+  background: #feecec;
+  color: #a12020;
+  border: 2px solid #fecaca;
+}
+
+.btn-outline-danger:hover:not(:disabled) {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.btn-success:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
+}
+
+.btn-outline-primary {
+  background: transparent;
+  color: #4a5adb;
+  border: 2px solid #4a5adb;
+}
+
+.btn-outline-primary:hover {
+  background: #4a5adb;
+  color: #ffffff;
+}
+
+.btn i {
+  font-size: 14px;
+}
+
+/* Empty state */
+.text-center.py-4 i {
+  color: #c5caee;
+  margin-bottom: 16px;
+}
+
+.text-center.py-4 p {
+  color: #aab0cc;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .prise-rendezvous {
+    padding: 20px 0;
+  }
+  
+  .card-body {
+    padding: 24px;
+  }
+  
+  .card-header {
+    padding: 20px;
+  }
+  
+  .card-header h3 {
+    font-size: 18px;
+  }
+  
+  .row .col-md-6 {
+    width: 100%;
+  }
+}

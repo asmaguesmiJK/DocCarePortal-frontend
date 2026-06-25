@@ -1,0 +1,268 @@
+<app-header></app-header>
+<div class="pharmacie-dashboard">
+
+  <!-- En-tête avec compteurs -->
+  <div class="stats-cards">
+    <div class="stat-card total">
+      <i class="icon">💊</i>
+      <h2>{{ ordonnances.length }}</h2>
+      <p>Ordonnances Total</p>
+    </div>
+    <div class="stat-card completed">
+      <i class="icon">✔</i>
+      <h2>{{ getCompletedOrdonnances() }}</h2>
+      <p>Ordonnances Terminées</p>
+    </div>
+    <div class="stat-card pending">
+      <i class="icon">⏱</i>
+      <h2>{{ getPendingOrdonnances() }}</h2>
+      <p>Ordonnances En Cours</p>
+    </div>
+  </div>
+
+  <!-- Filtre -->
+  <div class="filter-buttons">
+    <button class="btn btn-filter blue"
+            [class.active]="filterStatus === 'all'"
+            (click)="changeFilter('all')">
+      Toutes ({{ ordonnances.length }})
+    </button>
+    <button class="btn btn-filter green"
+            [class.active]="filterStatus === 'completed'"
+            (click)="changeFilter('completed')">
+      Terminées ({{ getCompletedOrdonnances() }})
+    </button>
+    <button class="btn btn-filter orange"
+            [class.active]="filterStatus === 'pending'"
+            (click)="changeFilter('pending')">
+      En cours ({{ getPendingOrdonnances() }})
+    </button>
+  </div>
+
+  <!-- Liste des ordonnances -->
+  <div class="ordonnances-grid">
+    <div class="ordonnance-card" *ngFor="let o of filteredOrdonnances">
+      <div class="card-header">
+        <h3>Ordonnance #{{ o.id }}</h3>
+      </div>
+      <div class="card-body">
+        <p><strong>Patient :</strong> {{ o.patient.nom }} {{ o.patient.prenom }}</p>
+        <p><strong>Médecin :</strong> {{ o.medecin?.nom || '---' }}</p>
+        <p><strong>Statut :</strong> {{ o.status }}</p>
+      </div>
+      <div class="card-actions">
+        <button class="btn-pdf" (click)="generatePDF(o)">PDF</button>
+        <button class="btn-edit" (click)="openModal(o)">Modifier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ✅ NOUVELLE SECTION : Demandes de Devis
+  ══════════════════════════════════════ -->
+  <div class="livraisons-section mt-4">
+    <div class="section-header">
+      <h2>
+        <i class="fas fa-file-invoice-dollar me-2"></i>
+        Demandes de Devis Ordonnances
+      </h2>
+      <p>Les patients attendent votre réponse sur leurs ordonnances</p>
+    </div>
+
+    <!-- Aucune demande -->
+    <div *ngIf="devisEnAttente.length === 0" class="empty-state">
+      <i class="fas fa-file-invoice-dollar"></i>
+      <p>Aucune demande de devis reçue.</p>
+    </div>
+
+    <div class="livraisons-grid" *ngIf="devisEnAttente.length > 0">
+      <div class="livraison-card" *ngFor="let devis of devisEnAttente">
+        <div class="livraison-header">
+          <h3>Ordonnance #{{ devis.ordonnance?.id }}</h3>
+          <span class="badge-livraison"
+                [ngClass]="{
+                  'badge-warning': devis.statut === 'EN_ATTENTE',
+                  'badge-success': devis.statut === 'ACCEPTE',
+                  'badge-danger':  devis.statut === 'REFUSE'
+                }">
+            {{ devis.statut }}
+          </span>
+        </div>
+
+        <div class="livraison-body">
+          <p>
+            <strong>Patient :</strong>
+            {{ devis.ordonnance?.patient?.nom }} {{ devis.ordonnance?.patient?.prenom }}
+          </p>
+          <p>
+            <strong>Médecin :</strong>
+            {{ devis.ordonnance?.medecin?.nom || '---' }}
+          </p>
+          <p>
+            <strong>Ordonnance :</strong>
+            {{ devis.ordonnance?.fiche }}
+          </p>
+
+          <!-- Devis déjà soumis -->
+          <div *ngIf="devis.prixTotal" class="devis-info mt-2">
+            <p class="text-success mb-1">
+              <i class="fas fa-check-circle me-1"></i>
+              <strong>Devis soumis</strong>
+            </p>
+            <p><strong>Prix :</strong> {{ devis.prixTotal }} DT</p>
+            <p><strong>Délai :</strong> {{ devis.delaiJours }} jour(s)</p>
+            <p>
+              <strong>Disponibilité :</strong>
+              <span [class.text-success]="devis.disponible"
+                    [class.text-danger]="!devis.disponible">
+                {{ devis.disponible ? 'Tous disponibles' : 'Certains introuvables' }}
+              </span>
+            </p>
+            <p *ngIf="devis.remarque">
+              <strong>Remarque :</strong> {{ devis.remarque }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Formulaire réponse — seulement si pas encore soumis -->
+        <div class="assigner-box" *ngIf="!devis.prixTotal">
+          <label><strong>Répondre au patient</strong></label>
+
+          <div class="mb-2 mt-2">
+            <label class="form-label">Prix total (DT)</label>
+            <input type="number"
+                   class="form-control form-control-sm"
+                   [(ngModel)]="devis._prixTotal"
+                   placeholder="Ex: 45.000">
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Délai de disponibilité (jours)</label>
+            <input type="number"
+                   class="form-control form-control-sm"
+                   [(ngModel)]="devis._delaiJours"
+                   placeholder="Ex: 2">
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Disponibilité</label>
+            <select class="form-select form-select-sm" [(ngModel)]="devis._disponible">
+              <option [ngValue]="true">✅ Tous les médicaments disponibles</option>
+              <option [ngValue]="false">❌ Certains médicaments introuvables</option>
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Remarque (optionnel)</label>
+            <textarea class="form-control form-control-sm"
+                      rows="2"
+                      [(ngModel)]="devis._remarque"
+                      placeholder="Ex: Le médicament X sera disponible dans 3 jours...">
+            </textarea>
+          </div>
+
+          <button class="btn btn-success w-100 mt-1"
+                  [disabled]="!devis._prixTotal || devis._delaiJours == null"
+                  (click)="soumettreDevisPharmacie(devis)">
+            <i class="fas fa-paper-plane me-1"></i>
+            Envoyer ma réponse
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Demandes de Livraison (existant) -->
+  <div class="livraisons-section">
+    <div class="section-header">
+      <h2>
+        <i class="fas fa-truck me-2"></i>
+        Demandes de Livraison
+      </h2>
+      <p>Gérer les livraisons demandées par les patients</p>
+    </div>
+
+    <div *ngIf="livraisonsPharmacie.length === 0" class="empty-state">
+      <i class="fas fa-truck"></i>
+      <p>Aucune demande de livraison.</p>
+    </div>
+
+    <div class="livraisons-grid" *ngIf="livraisonsPharmacie.length > 0">
+      <div class="livraison-card" *ngFor="let livraison of livraisonsPharmacie">
+        <div class="livraison-header">
+          <h3>Livraison #{{ livraison.id }}</h3>
+          <span class="badge-livraison">{{ livraison.statut }}</span>
+        </div>
+
+        <div class="livraison-body">
+          <p><strong>Patient :</strong> {{ livraison.patient?.nom }} {{ livraison.patient?.prenom }}</p>
+          <p><strong>Adresse :</strong> {{ livraison.adresseLivraison }}</p>
+          <p><strong>Téléphone :</strong> {{ livraison.telephone }}</p>
+          <p><strong>Ordonnance :</strong> {{ livraison.ordonnance?.descriptionOrd || livraison.ordonnance?.id }}</p>
+          <p *ngIf="livraison.livreur">
+            <strong>Livreur assigné :</strong> {{ livraison.livreur?.prenom }} {{ livraison.livreur?.nom }}
+          </p>
+          <p *ngIf="!livraison.livreur">
+            <strong>Livreur assigné :</strong>
+            <span class="text-warning">Pas encore assigné</span>
+          </p>
+        </div>
+
+        <div class="livraison-body">
+          <div *ngIf="livraison.statut === 'EN_COURS'" class="terminer-box mt-2">
+            <button class="btn btn-success w-100" (click)="terminerLivraison(livraison)">
+              <i class="fas fa-check-circle me-1"></i>
+              Marquer comme Livrée
+            </button>
+          </div>
+        </div>
+
+        <div class="assigner-box"
+             *ngIf="livraison.statut === 'EN_ATTENTE' || livraison.statut === 'ASSIGNEE'">
+          <label>Assigner un livreur</label>
+          <select class="form-select" #livreurSelect>
+            <option [ngValue]="null">Choisir un livreur</option>
+            <option *ngFor="let livreur of livreurs" [value]="livreur.id">
+              {{ livreur.nom }} - {{ livreur.telephone }}
+            </option>
+          </select>
+          <button class="btn btn-primary mt-2"
+                  (click)="assignerLivreur(livraison, livreurSelect.value)">
+            Assigner
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal détail ordonnance (existant) -->
+  <div class="modal-backdrop" *ngIf="showModal">
+    <div class="modal-card">
+      <h3>Détails de l'ordonnance</h3>
+      <p><strong>Patient :</strong> {{ selectedOrdonnance?.patient.nom }} {{ selectedOrdonnance?.patient.prenom }}</p>
+      <p><strong>Médecin :</strong> {{ selectedOrdonnance?.medecin?.nom || '---' }}</p>
+      <p><strong>Date émission :</strong> {{ selectedOrdonnance?.dateEmission | date:'dd/MM/yyyy' }}</p>
+
+      <form *ngIf="selectedOrdonnance">
+        <p><strong>Date émission :</strong> {{ selectedOrdonnance?.dateEmission | date:'dd/MM/yyyy' }}</p>
+        <p>
+          <strong>Traitement :</strong>
+          <input type="text" [(ngModel)]="traitementUpdate" name="traitement" placeholder="Modifier le traitement"/>
+        </p>
+        <p>
+          <strong>Statut :</strong>
+          <select [(ngModel)]="statut" name="statut">
+            <option value="en cours">En cours</option>
+            <option value="terminée">Terminée</option>
+          </select>
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-save" (click)="updateOrdonnance()">Enregistrer</button>
+          <button type="button" class="btn-cancel" (click)="cancelEdit()">Fermer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

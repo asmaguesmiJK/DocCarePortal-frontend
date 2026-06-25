@@ -1,0 +1,979 @@
+/* =================================================
+   DOSSIER MEDICAL - Styles compatibles avec le theme
+   ================================================= */
+
+.dossier-medical-container {
+  font-family: var(--body-font);
+  color: var(--body-color);
+  line-height: 1.75;
+  background-color: #F0F1F9;
+  min-height: 100vh;
+  padding-bottom: 60px;
+  overflow-x: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* =================================================
+   CACHER LE BOUTON "ENVOYEE AU PATIENT" DU HEADER
+   ================================================= */
+
+
+/* Cacher tout badge dans le header-top sauf le badge de la cloche */
+.header-top .badge:not(.bell-badge) {
+  display: none !important;
+}
+
+/* =================================================
+   LOADING STATES
+   ================================================= */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: var(--body-color);
+}
+
+.floral-spinner {
+  font-size: 40px;
+  color: #F96A63;
+  animation: spin 2s linear infinite;
+  margin-bottom: 16px;
+}
+
+/* =================================================
+   HEADER / TITRE DOSSIER MEDICAL
+   ================================================= */
+.dm-header {
+  padding: 40px 0 0;
+  margin: 0 40px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  width: auto;
+  max-width: none;
+}
+
+.dm-title-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.dm-title {
+  font-family: var(--title-font);
+  font-size: 32px;
+  font-weight: 700;
+  color: #F96A63;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.dm-title i {
+  color: #F96A63;
+  font-size: 28px;
+}
+
+.dm-subtitle {
+  font-size: 16px;
+  color: #6B7280;
+  margin: 0;
+}
+
+/* Bouton retour */
+.dm-btn-back {
+  background-color: transparent;
+  border: 1px solid #D1D5DB;
+  color: #374151;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: var(--body-font);
+  font-weight: 500;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dm-btn-back:hover {
+  background-color: #F3F4F6;
+  border-color: #9CA3AF;
+}
+
+/* =================================================
+   CARD INFORMATIONS PERSONNELLES
+   ================================================= */
+.dm-info-card {
+  background-color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin: 0 40px 24px;
+  width: auto;
+  max-width: none;
+}
+
+.dm-info-card .card-header {
+  padding: 16px 24px;
+  background-color: #F96A63;
+  border-bottom: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 16px 16px 0 0;
+}
+
+.dm-info-card .card-header h5 {
+  font-family: var(--title-font);
+  font-weight: 600;
+  font-size: 16px;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.dm-info-card .card-header i {
+  color: #FFFFFF;
+  font-size: 18px;
+  margin-right: 8px;
+}
+
+.dm-info-card .card-body {
+  padding: 24px;
+}
+
+/* Grid 4 colonnes pour les infos */
+.dm-info-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.dm-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dm-info-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9CA3AF;
+}
+
+.dm-info-value {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1A2159;
+  line-height: 1.4;
+}
+
+/* =================================================
+   GRID ORDONNANCES + ANALYSES (2 colonnes)
+   ================================================= */
+.dm-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 0 40px 24px;
+  width: auto;
+  max-width: none;
+}
+
+.dm-content-card {
+  background-color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.dm-content-card .card-header {
+  padding: 20px 24px;
+  background-color: transparent;
+  border-bottom: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dm-content-card .card-header h5 {
+  font-family: var(--title-font);
+  font-weight: 600;
+  font-size: 18px;
+  color: #374151;
+  margin: 0;
+}
+
+.dm-content-card .card-header i {
+  color: #F96A63;
+  font-size: 20px;
+  margin-right: 8px;
+}
+
+.dm-content-card .card-body {
+  padding: 0;
+  flex: 1;
+}
+
+/* =================================================
+   LISTE ORDONNANCES / ANALYSES
+   ================================================= */
+.dm-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.dm-list-item {
+  padding: 16px 24px;
+  border-bottom: 1px solid #E5E7EB;
+  transition: background-color 0.2s ease;
+}
+
+.dm-list-item:last-child {
+  border-bottom: none;
+}
+
+.dm-list-item:hover {
+  background-color: #F9FAFB;
+}
+
+.dm-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.dm-list-title {
+  font-family: var(--title-font);
+  font-weight: 600;
+  font-size: 15px;
+  color: #1A2159;
+  margin: 0;
+}
+
+.dm-list-date {
+  font-size: 13px;
+  color: #9CA3AF;
+}
+
+.dm-list-detail {
+  font-size: 14px;
+  color: #6B7280;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dm-list-detail i {
+  color: #F96A63;
+}
+
+/* =================================================
+   BADGE ANALYSE
+   ================================================= */
+.dm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  background-color: #F3F4F6;
+  color: #374151;
+  border: 1px solid #E5E7EB;
+  gap: 4px;
+}
+
+.dm-badge i {
+  font-size: 12px;
+  color: #F96A63;
+}
+
+/* =================================================
+   RESULTATS ANALYSES
+   ================================================= */
+.dm-result-text {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background-color: #F9FAFB;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.dm-result-text strong {
+  color: #1A2159;
+  font-weight: 600;
+}
+
+.dm-result-pdf {
+  margin-top: 10px;
+  padding: 12px 16px;
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dm-result-pdf-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #059669;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.dm-result-pdf-info i {
+  font-size: 16px;
+}
+
+.dm-btn-download {
+  background-color: transparent;
+  border: 1px solid #059669;
+  color: #059669;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-family: var(--body-font);
+  font-weight: 500;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.dm-btn-download:hover {
+  background-color: #059669;
+  color: #FFFFFF;
+}
+
+.dm-result-pending {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background-color: #F9FAFB;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #9CA3AF;
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =================================================
+   RADIOLOGIE SECTION
+   ================================================= */
+.dm-radiologie-section {
+  margin: 0 40px 24px;
+  width: auto;
+  max-width: none;
+}
+
+.dm-radiologie-card {
+  background-color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.dm-radiologie-card .card-header {
+  padding: 20px 24px;
+  background-color: transparent;
+  border-bottom: 1px solid #E5E7EB;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dm-radiologie-card .card-header h5 {
+  font-family: var(--title-font);
+  font-weight: 600;
+  font-size: 18px;
+  color: #374151;
+  margin: 0;
+}
+
+.dm-radiologie-card .card-header i {
+  color: #F96A63;
+  font-size: 20px;
+  margin-right: 8px;
+}
+
+.dm-radiologie-card .card-body {
+  padding: 24px;
+}
+
+.dm-radiologie-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.dm-radiologie-item {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+}
+
+.dm-radiologie-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dm-radiologie-item.urgent {
+  border-left: 4px solid #EF4444;
+}
+
+.dm-radiologie-item.normal {
+  border-left: 4px solid #3B82F6;
+}
+
+.dm-radiologie-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.dm-radiologie-type {
+  font-weight: 600;
+  font-size: 15px;
+  color: #1A2159;
+}
+
+.dm-radiologie-date {
+  font-size: 13px;
+  color: #9CA3AF;
+}
+
+.dm-radiologie-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.dm-radiologie-instructions {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background-color: #F0F9FF;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #0369A1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dm-radiologie-instructions i {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* Resultat radiologie */
+.dm-radiologie-result {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  border-radius: 10px;
+}
+
+.dm-radiologie-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dm-radiologie-result-info {
+  flex: 1;
+}
+
+.dm-radiologie-result-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #059669;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.dm-radiologie-result-filename {
+  font-size: 14px;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+.dm-radiologie-result-date {
+  font-size: 13px;
+  color: #9CA3AF;
+  margin-bottom: 8px;
+}
+
+.dm-radiologie-result-comment {
+  font-size: 13px;
+  color: #6B7280;
+  font-style: italic;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 24px;
+}
+
+.dm-radiologie-result-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dm-btn-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #E5E7EB;
+  background-color: #FFFFFF;
+  color: #6B7280;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 16px;
+}
+
+.dm-btn-icon:hover {
+  background-color: #F96A63;
+  border-color: #F96A63;
+  color: #FFFFFF;
+}
+
+.dm-btn-icon.success:hover {
+  background-color: #059669;
+  border-color: #059669;
+}
+
+.dm-btn-icon.info:hover {
+  background-color: #3B82F6;
+  border-color: #3B82F6;
+}
+
+/* En attente radiologie */
+.dm-radiologie-pending {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background-color: #F9FAFB;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #9CA3AF;
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =================================================
+   QR CODE CARD
+   ================================================= */
+.dm-qrcode-card {
+  background-color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin: 0 40px 24px;
+  width: auto;
+  max-width: none;
+}
+
+.dm-qrcode-card .card-header {
+  padding: 16px 24px;
+  background-color: #F96A63;
+  border-bottom: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 16px 16px 0 0;
+}
+
+.dm-qrcode-card .card-header h5 {
+  font-family: var(--title-font);
+  font-weight: 600;
+  font-size: 16px;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.dm-qrcode-card .card-header i {
+  color: #FFFFFF;
+  font-size: 18px;
+  margin-right: 8px;
+}
+
+.dm-qrcode-card .card-body {
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.dm-qrcode-card qrcode {
+  display: inline-block;
+  padding: 20px;
+  background-color: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* =================================================
+   EMPTY STATES
+   ================================================= */
+.dm-empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #9CA3AF;
+}
+
+.dm-empty-state i {
+  font-size: 48px;
+  opacity: 0.3;
+  margin-bottom: 16px;
+  display: block;
+  color: #D1D5DB;
+}
+
+/* =================================================
+   BADGES
+   ================================================= */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  line-height: 1;
+  gap: 4px;
+}
+
+.badge.bg-success {
+  background-color: #059669 !important;
+  color: #FFFFFF;
+}
+
+.badge.bg-warning {
+  background-color: #F59E0B !important;
+  color: #FFFFFF;
+}
+
+.badge.bg-danger {
+  background-color: #EF4444 !important;
+  color: #FFFFFF;
+}
+
+.badge.bg-info {
+  background-color: #3B82F6 !important;
+  color: #FFFFFF;
+}
+
+/* =================================================
+   ALERTS
+   ================================================= */
+.alert {
+  position: relative;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+}
+
+.alert-success {
+  background-color: #ECFDF5;
+  color: #059669;
+}
+
+.alert-error {
+  background-color: #FEF2F2;
+  color: #EF4444;
+}
+
+.alert-info {
+  background-color: #F0F9FF;
+  color: #0369A1;
+}
+
+.alert-light {
+  background-color: #F9FAFB;
+  color: #6B7280;
+  border: 1px solid #E5E7EB;
+}
+
+/* =================================================
+   ANIMATIONS
+   ================================================= */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.fade-in {
+  animation: fadeIn 0.4s ease;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+/* =================================================
+   UTILITIES
+   ================================================= */
+.text-primary { color: #F96A63 !important; }
+.text-secondary { color: #6B7280 !important; }
+.text-success { color: #059669 !important; }
+.text-danger { color: #EF4444 !important; }
+.text-warning { color: #F59E0B !important; }
+.text-info { color: #3B82F6 !important; }
+.text-muted { color: #9CA3AF !important; }
+.text-white { color: #FFFFFF !important; }
+.text-dark { color: #1A2159 !important; }
+
+.bg-white { background-color: #FFFFFF !important; }
+.bg-light { background-color: #F0F1F9 !important; }
+.bg-primary { background-color: #F96A63 !important; }
+.bg-success { background-color: #059669 !important; }
+
+.text-center { text-align: center; }
+.text-end { text-align: right; }
+.text-start { text-align: left; }
+
+.d-flex { display: flex; }
+.d-block { display: block; }
+.flex-column { flex-direction: column; }
+.justify-content-between { justify-content: space-between; }
+.justify-content-center { justify-content: center; }
+.justify-content-end { justify-content: flex-end; }
+.align-items-center { align-items: center; }
+.align-items-start { align-items: flex-start; }
+.align-items-end { align-items: flex-end; }
+
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 16px; }
+
+.w-100 { width: 100%; }
+
+.mb-0 { margin-bottom: 0 !important; }
+.mb-1 { margin-bottom: 4px !important; }
+.mb-2 { margin-bottom: 8px !important; }
+.mb-3 { margin-bottom: 16px !important; }
+.mb-4 { margin-bottom: 24px !important; }
+
+.mt-1 { margin-top: 4px !important; }
+.mt-2 { margin-top: 8px !important; }
+.mt-4 { margin-top: 24px !important; }
+
+.me-1 { margin-right: 4px !important; }
+.me-2 { margin-right: 8px !important; }
+
+.ms-1 { margin-left: 4px !important; }
+.ms-2 { margin-left: 8px !important; }
+.ms-3 { margin-left: 16px !important; }
+.ms-4 { margin-left: 24px !important; }
+
+.p-2 { padding: 8px !important; }
+.p-3 { padding: 16px !important; }
+.p-4 { padding: 24px !important; }
+
+.px-0 { padding-left: 0 !important; padding-right: 0 !important; }
+.py-2 { padding-top: 8px !important; padding-bottom: 8px !important; }
+.py-3 { padding-top: 16px !important; padding-bottom: 16px !important; }
+.py-4 { padding-top: 24px !important; padding-bottom: 24px !important; }
+.py-5 { padding-top: 48px !important; padding-bottom: 48px !important; }
+
+.pt-3 { padding-top: 16px !important; }
+.pt-4 { padding-top: 24px !important; }
+.pb-2 { padding-bottom: 8px !important; }
+
+.fw-bold { font-weight: 700 !important; }
+.fw-semibold { font-weight: 600 !important; }
+
+.small { font-size: 14px; }
+
+.fst-italic { font-style: italic; }
+
+.cursor-pointer { cursor: pointer; }
+
+.opacity-25 { opacity: 0.25; }
+
+.shadow-sm { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important; }
+.shadow-lg { box-shadow: 0 10px 40px rgba(1, 15, 28, 0.12) !important; }
+
+.border-0 { border: none !important; }
+.border { border: 1px solid #E5E7EB !important; }
+.border-top { border-top: 1px solid #E5E7EB !important; }
+.border-bottom { border-bottom: 1px solid #E5E7EB !important; }
+.border-bottom-0 { border-bottom: none !important; }
+.border-light { border-color: #E5E7EB !important; }
+
+.rounded { border-radius: 8px !important; }
+.rounded-3 { border-radius: 12px !important; }
+.rounded-4 { border-radius: 16px !important; }
+.rounded-pill { border-radius: 100px !important; }
+
+.overflow-hidden { overflow: hidden !important; }
+
+.min-vh-100 { min-height: 100vh; }
+
+/* =================================================
+   RESPONSIVE
+   ================================================= */
+@media (max-width: 991px) {
+  .dm-header {
+    padding: 24px 0 0;
+    margin: 0 20px 24px;
+  }
+
+  .dm-info-card,
+  .dm-content-grid,
+  .dm-radiologie-section,
+  .dm-qrcode-card {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+
+  .dm-info-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dm-content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dm-radiologie-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dm-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .dm-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dm-title {
+    font-size: 22px;
+  }
+
+  .dm-radiologie-result-header {
+    flex-direction: column;
+  }
+
+  .dm-radiologie-result-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 575px) {
+  .dm-header {
+    padding: 16px 0 0;
+    margin: 0 12px 24px;
+  }
+
+  .dm-info-card,
+  .dm-content-grid,
+  .dm-radiologie-section,
+  .dm-qrcode-card {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+
+  .dm-info-card .card-body,
+  .dm-content-card .card-body,
+  .dm-radiologie-card .card-body {
+    padding: 16px;
+  }
+
+  .dm-info-card .card-header,
+  .dm-content-card .card-header,
+  .dm-radiologie-card .card-header {
+    padding: 14px 16px;
+  }
+
+  .dm-list-item {
+    padding: 12px 16px;
+  }
+
+  .dm-title {
+    font-size: 20px;
+  }
+  .statut-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  line-height: 1;
+  position: static !important;
+  top: unset !important;
+  right: unset !important;
+  color: #fff;
+}
+}

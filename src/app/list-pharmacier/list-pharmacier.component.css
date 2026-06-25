@@ -1,0 +1,233 @@
+.laboratoire-dashboard {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f8faff;
+  padding: 20px;
+  padding-top: 160px
+}
+
+
+
+
+/* --- Cards statistiques --- */
+.stats-cards {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+.stat-card {
+  flex: 1;
+         
+  
+  background: white;
+  border-radius: 12px;
+  text-align: center;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+.stat-card .icon {
+  font-size: 2rem;
+  display: block;
+}
+.stat-card.total { border-top: 5px solid #4285f4; }
+.stat-card.completed { border-top: 5px solid #34a853; }
+.stat-card.pending { border-top: 5px solid #fbbc05; }
+.stat-card h2 { margin: 10px 0; color: #333; }
+.stat-card p { color: #666; }
+
+/* --- Filtre --- */
+.filter-section {
+  background: white;
+  border-radius: 12px;
+  padding: 15px 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+.filter-buttons {
+  margin: 10px 0;
+}
+.filter-buttons button {
+  border: none;
+  padding: 8px 15px;
+  margin: 0 5px;
+  border-radius: 20px;
+  background: #f1f1f1;
+  cursor: pointer;
+}
+.filter-buttons button.active {
+  background: #4285f4;
+  color: white;
+}
+
+/* --- Grille d'analyses --- */
+.analyses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.analyse-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card-header {
+  background: #4285f4;
+  color: white;
+  padding: 12px;
+  font-weight: bold;
+}
+.card-body {
+  padding: 15px;
+  color: #444;
+}
+.badge {
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  color: white;
+}
+.badge-success { background: #34a853; }
+.badge-warning { background: #fbbc05; color: black; }
+.card-actions {
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+}
+.btn-edit,
+.btn-pdf {
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn-edit {
+  background: #4285f4;
+  color: white;
+}
+.btn-pdf {
+  background: #ea4335;
+  color: white;
+}
+
+/* --- Modal --- */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.modal-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 400px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+}
+.modal-card textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  margin-bottom: 15px;
+}
+.modal-actions {
+  text-align: right;
+}
+.btn-save {
+  background: #34a853;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin-left: 5px;
+}
+.btn-save:disabled {
+  background: #9bd6ac;
+}
+.btn-cancel {
+  background: #f1f1f1;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+}
+.btn-cancel:hover {
+  background: #ddd;
+}
+.filter-buttons .btn-filter {
+  border: none;
+  padding: 8px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  color: white;
+  font-weight: bold;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.filter-buttons .btn-filter:hover {
+  transform: scale(1.05);
+  opacity: 0.9;
+}
+
+/* Couleurs spécifiques */
+.filter-buttons .blue {
+  background-color: #4285f4;
+}
+.filter-buttons .green {
+  background-color: #34a853;
+}
+.filter-buttons .orange {
+  background-color: #fbbc05;
+  color: black; /* texte noir pour contraste */
+}
+
+/* Bouton actif : avec ombre */
+.filter-buttons .btn-filter.active {
+  box-shadow: 0 0 8px rgba(0,0,0,0.3);
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px; /* espace entre les boutons */
+  justify-content: flex-start; /* aligne les boutons à gauche */
+}
+
+.btn-pdf {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.btn-edit {
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.star-rating {
+    display: inline-flex;
+    gap: 0.15rem;
+}
+
+/* Étoiles lecture — neutralise tout style global */
+.star-rating .fa-star {
+  transform: none !important;
+  transition: none !important;
+  cursor: default !important;
+  font-size: 16px !important;
+  margin-right: 2px !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+}.fa-star-fix {
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  cursor: default !important;
+}

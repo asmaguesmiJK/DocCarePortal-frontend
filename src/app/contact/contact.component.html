@@ -1,0 +1,222 @@
+<!-- ============================================ -->
+<!-- COMPOSANT: HEADER GLOBAL -->
+<!-- ============================================ -->
+<app-header></app-header>
+
+<!-- ============================================ -->
+<!-- SECTION 1: FIL D'ARIANE (Breadcrumb) -->
+<!-- ============================================ -->
+<div class="breadcumb-wrapper" 
+    style="background-image: url('assets/img/cont1.jpg');
+            background-size: cover; 
+            background-position: center;">
+        <div class="container">
+            <div class="breadcumb-content">
+                <h1 class="breadcumb-title">Contactez-Nous</h1>
+                <ul class="breadcumb-menu">
+                    <li><a href="home">Accueil</a></li>
+                    <li>Contact</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+<!-- ============================================ -->
+<!-- SECTION 2: SECTION CONTACT PRINCIPALE -->
+<!-- ============================================ -->
+<div class="space overflow-hidden" id="contact-sec">
+  <div class="container">
+    <div class="row gy-4">
+      
+      <!-- ============================================ -->
+      <!-- COLONNE GAUCHE: INFORMATIONS DE CONTACT -->
+      <!-- ============================================ -->
+      <div class="col-xl-4">
+        <div class="contact-media-wrap">
+          
+          <div class="contact-media">
+            <div class="icon-btn">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="media-body">
+  <h5 class="box-title">Nos Professionnels de Santé</h5>
+
+  <div class="d-flex gap-4 mt-2">
+
+    <div class="text-center">
+      <h3 class="fw-bold text-primary mb-0">{{ totalMedecins }}</h3>
+      <small class="text-muted"><i class="fa-solid fa-user-doctor me-1"></i>Médecins</small>
+    </div>
+
+    <div class="text-center">
+      <h3 class="fw-bold text-primary mb-0">{{ totalLaboratoires }}</h3>
+      <small class="text-muted"><i class="fa-solid fa-flask me-1"></i>Laboratoires</small>
+    </div>
+
+    <div class="text-center">
+      <h3 class="fw-bold text-primary mb-0">{{ totalPharmaciens }}</h3>
+      <small class="text-muted"><i class="fa-solid fa-pills me-1"></i>Pharmaciens</small>
+    </div>
+
+  </div>
+</div>
+          </div>
+
+          <div class="contact-media">
+            <div class="icon-btn">
+              <i class="fa-light fa-phone"></i>
+            </div>
+            <div class="media-body">
+              <h5 class="box-title">Téléphone</h5>
+              <p class="box-text">
+                <a href="tel:+21671234567">+216 71 234 567</a> (Standard)<br>
+                <a href="tel:+21698765432">+216 98 765 432</a> (Urgences 24/7)
+              </p>
+            </div>
+          </div>
+
+          <div class="contact-media">
+            <div class="icon-btn">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div class="media-body">
+              <h5 class="box-title">Adresse Email</h5>
+              <a href="mailto:contact@doccareportal.tn">contact@doccareportal.tn</a><br>
+              <a href="mailto:support@doccareportal.tn">support@doccareportal.tn</a><br>
+              <a href="mailto:partenariats@doccareportal.tn">partenariats@doccareportal.tn</a>
+            </div>
+          </div>
+
+          <div class="contact-media">
+            <div class="icon-btn">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="media-body">
+              <h5 class="box-title">Horaires d'Ouverture</h5>
+              <p class="box-text">
+                Lun-Ven: 8h00 - 18h00<br>
+                Samedi: 9h00 - 13h00<br>
+                <span class="text-success">Support technique: 24/7</span>
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============================================ -->
+      <!-- COLONNE DROITE: FORMULAIRE DE CONTACT -->
+      <!-- ============================================ -->
+      <div class="col-xl-8">
+
+        <!-- ===== FORMULAIRE QUE TU AS DEMANDÉ ===== -->
+        <form id="contactForm" (ngSubmit)="addNewcontact()" [formGroup]="contactForm">
+
+          <h3 class="h4 mb-30 mt-n3">Vous avez des questions ? Contactez-nous</h3>
+
+          <div class="form-row">
+
+            <div class="form-group">
+              <label>Nom <span>*</span></label>
+              <input type="text" class="form-control" formControlName="nom" placeholder="Nom" required>
+            </div>
+
+            <div class="form-group">
+              <label>Email <span>*</span></label>
+              <input type="email" class="form-control" formControlName="email"
+                placeholder="jean.dupont@email.com" required>
+            </div>
+
+          </div>
+
+          <div class="form-group">
+            <label>Sujet <span>*</span></label>
+            <input type="text" class="form-control input-large" formControlName="sujet"
+              placeholder="Sujet" required>
+          </div>
+
+          <div class="form-group">
+            <label>Message <span>*</span></label>
+            <textarea class="form-control" formControlName="msg"
+              placeholder="Décrivez votre demande en détail..." required></textarea>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="newsletter" checked>
+            <label for="newsletter">
+              Je souhaite recevoir la newsletter InternMatch avec les dernières
+              offres et conseils carrière.
+            </label>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="privacy" required>
+            <label for="privacy">
+              J'accepte la <a href="#">politique de confidentialité</a> et le
+              traitement de mes données personnelles. <span>*</span>
+            </label>
+          </div>
+
+          <div class="form-footer">
+            <span class="form-note">
+              <span style="color: var(--danger);">*</span> Champs obligatoires
+            </span>
+
+            <button type="submit" class="btn btn-primary btn-large">
+              <i class="fas fa-paper-plane"></i> Envoyer le message
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SECTION 3: CARTE GOOGLE MAPS -->
+<!-- ============================================ -->
+
+
+<!-- ============================================ -->
+<!-- SECTION 4: FAQ RAPIDE -->
+<!-- ============================================ -->
+<div class="space-bottom">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+
+        <h3 class="h4 mb-20">Besoin d'aide rapide ?</h3>
+
+        <div class="row justify-content-center g-3">
+
+          <div class="col-md-4">
+            <a href="listpharmacie" class="th-btn style-border w-100">
+              <i class="fal fa-question-circle me-2"></i>Trouver un pharmacien
+            </a>
+          </div>
+
+          <div class="col-md-4">
+            <a href="/listmedecin" class="th-btn style-border w-100">
+              <i class="fal fa-question-circle me-2"></i>Trouver un médecin
+            </a>
+          </div>
+
+          <div class="col-md-4">
+            <a href="/listlaboratoire" class="th-btn style-border w-100">
+              <i class="fal fa-question-circle me-2"></i>Trouver un laboratoire
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- COMPOSANT: FOOTER GLOBAL -->
+<!-- ============================================ -->
+<app-footer></app-footer>

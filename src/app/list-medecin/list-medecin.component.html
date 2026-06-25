@@ -1,0 +1,242 @@
+<app-header></app-header>
+<div class="d-flex align-items-center ms-auto">
+  <div class="position-relative">
+    <i class="fa fa-search position-absolute" 
+       style="position:absolute; top:50%; transform:translateY(-50%); left:10px; color:#999; font-size:12px;"></i>
+    <input type="text"
+           class="form-control form-control-sm"
+           style="width:200px; padding-left:28px; font-size:13px;"
+           placeholder="Rechercher un médecin..."
+           [(ngModel)]="searchMedecin"
+           (input)="filterMedecins()">
+  </div>
+</div>
+    <!-- ============================================ -->
+    <!-- COMPOSANT: HEADER GLOBAL -->
+    <!-- ============================================ -->
+ 
+
+    <!-- ============================================ -->
+    <!-- SECTION 7: FIL D'ARIANE (Breadcrumb) -->
+    <!-- ============================================ -->
+    <div class="breadcumb-wrapper" 
+    style="background-image: url('assets/img/medecin.jpg');
+            background-size: cover; 
+            background-position: center;">
+        <div class="container">
+            <div class="breadcumb-content">
+                <h1 class="breadcumb-title">Nos Médecins</h1>
+                <ul class="breadcumb-menu">
+                    <li><a href="home-medical-clinic.html">Accueil</a></li>
+                    <li>Nos Médecins</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- SECTION 8: GRILLE DES MÉDECINS -->
+    <!-- ============================================ -->
+<!-- SECTION 8: GRILLE DES MÉDECINS -->
+<section class="position-relative overflow-hidden space" id="service-sec">
+  <div class="container">
+    <div class="row gy-4">
+
+      <div class="col-md-6 col-lg-4 col-xxl-3"
+           *ngFor="let medecin of listeMedecin; let i = index">
+
+        <div class="th-team team-card">
+          <div class="box-img">
+            <img src="assets/images/upload/{{medecin.image}}" 
+                 [alt]="'Dr. ' + medecin.nom + ' ' + medecin.prenom">
+          </div>
+          <div class="box-content">
+            <div>
+              <h3 class="box-title">
+                <a [routerLink]="['/medecindetail', medecin.id]">
+                  Dr. {{ medecin.nom }} {{ medecin.prenom }}
+                </a>
+              </h3>
+              <span class="team-desig">{{ medecin.specialite }}</span>
+            </div>
+            <div class="team-social">
+              <div class="icon-btn"><i class="fa-light fa-plus"></i></div>
+              <div class="th-social">
+                <a target="_blank" href="https://facebook.com/"><i class="fab fa-facebook-f"></i></a>
+                <a target="_blank" href="https://twitter.com/"><i class="fab fa-twitter"></i></a>
+                <a target="_blank" href="https://instagram.com/"><i class="fab fa-instagram"></i></a>
+                <a target="_blank" href="https://linkedin.com/"><i class="fab fa-linkedin-in"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ✅ FIN .th-team.team-card -->
+
+        <!-- Section feedback + avis -->
+       <!-- ============================================ -->
+<!-- SECTION FEEDBACK — dans le *ngFor medecin   -->
+<!-- ============================================ -->
+<div class="feedback-section mt-3 p-3" style="background:#f9f9f9; border-radius:5px;">
+
+  <!-- Boutons côte à côte -->
+  <div class="d-flex gap-2 mb-2">
+    <button (click)="openFeedbackForm(medecin.id)"
+            class="btn btn-sm btn-outline-primary">
+      Donner votre avis
+    </button>
+
+    <button (click)="toggleAvis(medecin.id)"
+            class="btn btn-sm btn-outline-secondary">
+      {{ showAvisMap[medecin.id] ? 'Masquer les avis' : 'Voir les avis' }}
+      <span class="badge bg-secondary ms-1">
+        {{ feedbacksMap[medecin.id]?.length || 0 }}
+      </span>
+    </button>
+  </div>
+
+  <!-- Avis — visibles UNIQUEMENT si showAvisMap[medecin.id] === true -->
+  <div *ngIf="showAvisMap[medecin.id]">
+
+    <div *ngIf="!feedbacksMap[medecin.id] || feedbacksMap[medecin.id].length === 0"
+         class="text-muted small">
+      Aucun avis pour ce médecin.
+    </div>
+
+    <div *ngFor="let feedback of feedbacksMap[medecin.id]"
+         class="mb-3 pb-2" style="border-bottom:1px solid #eee;">
+
+      <!-- Étoiles -->
+      <div style="display:flex; gap:3px; align-items:center; margin-bottom:4px;">
+        <svg *ngFor="let star of [1,2,3,4,5]"
+             xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24"
+             width="18" height="18">
+          <polygon
+            points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"
+            [attr.fill]="star <= +feedback.noteEtoiles ? '#f5a623' : '#e0e0e0'"
+            [attr.stroke]="star <= +feedback.noteEtoiles ? '#f5a623' : '#e0e0e0'"
+            stroke-width="1"/>
+        </svg>
+      </div>
+
+      <p class="mb-1">{{ feedback.commentaire }}</p>
+      <small class="text-muted">
+        Posté le {{ feedback.dateCreation | date:'dd/MM/yyyy' }}
+      </small>
+
+      <button
+        *ngIf="feedback.patient?.id === service.userDetailsPatient()?.id"
+        (click)="deleteFeedback(feedback.id, medecin.id)"
+        class="btn btn-sm btn-danger ms-2"
+        style="font-size:11px; padding:2px 8px;">
+        <i class="fa-solid fa-trash me-1"></i> Supprimer
+      </button>
+
+    </div>
+  </div>
+  <!-- FIN bloc avis -->
+
+</div>
+      <!-- ✅ FIN *ngFor col -->
+
+    </div><!-- ✅ FIN .row -->
+  </div><!-- ✅ FIN .container -->
+</div>
+</section>
+<!-- ✅ FIN section -->
+
+<!-- ✅ MODAL — EN DEHORS du *ngFor, UNE SEULE instance -->
+<!-- ============================================ -->
+<!-- MODAL — EN DEHORS du *ngFor, UNE SEULE fois -->
+<!-- Placez ce bloc juste avant </section>        -->
+<!-- ============================================ -->
+<div *ngIf="showFeedbackForm"
+     style="position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.5); z-index:1040;
+            display:flex; align-items:center; justify-content:center;">
+
+  <div style="background:white; border-radius:8px; padding:2rem;
+              width:90%; max-width:500px; z-index:1050;">
+
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Donner votre avis</h4>
+      <button type="button" class="btn-close" (click)="cancelFeedback()"></button>
+    </div>
+    <hr>
+
+    <form [formGroup]="feedbackForm">
+
+      <!-- ✅ Étoiles cliquables avec hover cumulatif -->
+      <div class="mb-3">
+        <label class="form-label">Note (1-5 étoiles)</label>
+        <div class="d-flex gap-1">
+          <span *ngFor="let star of [1,2,3,4,5]"
+                (click)="setNote(star)"
+                (mouseenter)="hoverNote = star"
+                (mouseleave)="hoverNote = 0"
+                style="font-size:32px; cursor:pointer;
+                       transition: color 0.15s, transform 0.12s;"
+                [style.color]="star <= (hoverNote || selectedNote) ? '#f5a623' : '#ccc'"
+                [style.transform]="star <= (hoverNote || selectedNote) ? 'scale(1.2)' : 'scale(1)'">
+            ★
+          </span>
+        </div>
+
+        <!-- Message d'erreur si aucune note sélectionnée -->
+        <div *ngIf="selectedNote === 0 && formSubmitAttempted"
+             class="text-danger small mt-1">
+          Veuillez sélectionner une note.
+        </div>
+      </div>
+
+      <!-- Commentaire -->
+      <div class="mb-3">
+        <label class="form-label">Commentaire</label>
+        <textarea class="form-control"
+                  formControlName="commentaire"
+                  rows="4"
+                  placeholder="Votre commentaire..."></textarea>
+        <div *ngIf="feedbackForm.get('commentaire')?.invalid
+                 && feedbackForm.get('commentaire')?.touched"
+             class="text-danger small mt-1">
+          Le commentaire est requis (max 500 caractères).
+        </div>
+      </div>
+
+      <!-- Boutons -->
+      <div class="text-end">
+        <button type="button"
+                class="btn btn-secondary me-2"
+                (click)="cancelFeedback()">
+          Annuler
+        </button>
+        <!-- ✅ disabled si commentaire invalide OU aucune étoile sélectionnée -->
+        <button type="button"
+                class="btn btn-primary"
+                (click)="submitFeedback()"
+                [disabled]="feedbackForm.invalid || selectedNote === 0">
+          Envoyer
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+<!-- FIN modal -->
+
+<!-- Footer et scroll-top -->
+
+
+<a class="scroll-top">
+  <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+    <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"
+          style="transition: stroke-dashoffset 10ms linear 0s;
+                 stroke-dasharray: 307.919, 307.919;
+                 stroke-dashoffset: 307.919;">
+    </path>
+  </svg>
+</a>
+<app-footer></app-footer>
+
+<!-- ✅ PAS de </body> ni </html> ici — c'est un composant Angular -->

@@ -1,0 +1,160 @@
+<app-header></app-header>
+
+<div class="mc-layout">
+  <!-- SLIDER HEADER -->
+  <div class="mc-slider">
+    <div class="mc-slide" style="background-image: url('assets/img/ord.jpg');">
+      <div class="mc-slide-overlay"></div>
+      
+      <div class="mc-slide-content">
+       
+        <h1 class="mc-header-greeting">Mes Ordonnances</h1>
+        <p class="mc-header-sub">Consultez et gérez vos prescriptions médicales</p>
+      </div>
+      
+      <div class="mc-header-right">
+        <div class="mc-bell">
+          <i class="bi bi-bell"></i>
+        </div>
+        <div class="mc-avatar">
+          <i class="bi bi-person"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+ <nav class="mc-menu-bar">
+    <div class="mc-menu-logo">
+      <span class="mc-menu-logo-main">Doc</span>
+      <span class="mc-menu-logo-sub">care</span>
+      <span class="mc-menu-logo-sub">Portal</span>
+    </div>
+    <a routerLink="/medecin-rendezvous" class="mc-menu-item">
+      <i class="bi bi-calendar-check"></i><span>List Rendez-vous</span>
+    </a>
+    <a routerLink="/confirmationrendezvous" class="mc-menu-item">
+      <i class="bi bi-gear-fill"></i><span>Configuration</span>
+    </a>
+    <a routerLink="/liste-patient" class="mc-menu-item ">
+      <i class="fa-solid fa-user-injured"></i><span>Mes Patients</span>
+    </a>
+   
+     <a routerLink="/ordonnance" class="mc-menu-item active">
+      <i class="fa-solid fa-file-prescription"></i><span>Ordonnances</span>
+    </a>
+     <a routerLink="/list-analyse" class="mc-menu-item">
+      <i class="fa-solid fa-flask-vial"></i><span>Analyses</span>
+    </a>
+  </nav>
+  <!-- CONTENU PRINCIPAL -->
+  <main class="mc-main">
+    <!-- Grid Ordonnances -->
+    <div class="mc-grid" *ngIf="listeOrdonnance && listeOrdonnance.length > 0; else noOrdonnances">
+      <div class="mc-ordonnance-card" *ngFor="let ord of listeOrdonnance">
+        <!-- Image -->
+        <div class="mc-card-image">
+          <!-- Icône médicament en background -->
+        </div>
+
+        <!-- Content -->
+        <div class="mc-card-content">
+          <!-- Meta -->
+          <div class="mc-card-meta">
+            <i class="fa-solid fa-user-doctor"></i>
+            <span>Médecin</span>
+          </div>
+
+          <!-- Title -->
+          <h2 class="mc-card-title">
+            <a href="#">
+              Ordonnance <span class="mc-card-number">#{{ ord.id }}</span>
+            </a>
+          </h2>
+
+          <!-- Description -->
+          <p class="mc-card-desc">
+            {{ ord.fiche }}
+          </p>
+
+          <!-- Button -->
+          <a (click)="voirDetails(ord)" class="mc-card-btn" style="cursor:pointer;">
+  Voir Détails
+  <i class="fa-light fa-arrow-right-long"></i>
+</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <ng-template #noOrdonnances>
+      <div class="mc-empty">
+        <i class="bi bi-file-earmark-medical"></i>
+        <span>Aucune ordonnance disponible</span>
+      </div>
+    </ng-template>
+  </main>
+</div>
+<!-- MODAL DÉTAILS -->
+<div class="mc-modal-overlay" *ngIf="selectedOrdonnance" (click)="fermerModal()">
+  <div class="mc-modal" (click)="$event.stopPropagation()">
+    <button class="mc-modal-close" (click)="fermerModal()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div class="mc-modal-header">
+      <i class="bi bi-file-earmark-medical-fill"></i>
+      <h2>Ordonnance <span>#{{ selectedOrdonnance.id }}</span></h2>
+    </div>
+
+    <div class="mc-modal-body">
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="fa-solid fa-user-doctor"></i> Médecin</span>
+        <span class="mc-modal-value">
+          {{ selectedOrdonnance.medecin?.nom }} {{ selectedOrdonnance.medecin?.prenom }}
+        </span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="fa-solid fa-user"></i> Patient</span>
+        <span class="mc-modal-value">
+          {{ selectedOrdonnance.patient?.nom }} {{ selectedOrdonnance.patient?.prenom }}
+        </span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="bi bi-calendar3"></i> Date d'émission</span>
+        <span class="mc-modal-value">
+          {{ selectedOrdonnance.dateEmission || 'Non spécifiée' }}
+        </span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="fa-solid fa-capsules"></i> Prescription</span>
+        <span class="mc-modal-value">{{ selectedOrdonnance.fiche }}</span>
+      </div>
+
+      <div class="mc-modal-row" *ngIf="selectedOrdonnance.pharmacie">
+        <span class="mc-modal-label"><i class="fa-solid fa-prescription-bottle"></i> Pharmacie</span>
+        <span class="mc-modal-value">{{ selectedOrdonnance.pharmacie?.nom }}</span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="bi bi-info-circle"></i> Statut</span>
+        <span class="mc-modal-badge" [ngClass]="{
+          'mc-badge-pending': !selectedOrdonnance.status,
+          'mc-badge-done': selectedOrdonnance.status === 'DELIVREE',
+          'mc-badge-waiting': selectedOrdonnance.status === 'EN_ATTENTE'
+        }">
+          {{ selectedOrdonnance.status || 'En attente' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="mc-modal-footer">
+      <button class="mc-btn-pdf" (click)="generateOrdonnancePDF(selectedOrdonnance)">
+        <i class="bi bi-file-earmark-pdf"></i> Télécharger PDF
+      </button>
+      <button class="mc-btn-close" (click)="fermerModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

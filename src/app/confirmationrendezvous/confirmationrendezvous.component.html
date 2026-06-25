@@ -1,0 +1,204 @@
+<app-header></app-header>
+
+<div class="mc-layout">
+  <div class="mc-slider">
+    <div class="mc-slide" style="background-image: url('assets/img/docotor.jpg');">
+      <div class="mc-slide-overlay"></div>
+      <div class="mc-slide-content">
+        <h1 class="mc-header-greeting">Configuration des Rendez-vous</h1>
+        <p class="mc-header-sub">Gérez vos créneaux et disponibilités</p>
+      </div>
+      <div class="mc-header-right">
+        <div class="mc-bell"><i class="bi bi-bell"></i></div>
+        <div class="mc-avatar"><i class="bi bi-person"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="mc-menu-bar">
+    <div class="mc-menu-logo">
+      <span class="mc-menu-logo-main">Doc</span>
+      <span class="mc-menu-logo-sub">care</span>
+      <span class="mc-menu-logo-sub">Portal</span>
+    </div>
+    <a routerLink="/medecin-rendezvous" class="mc-menu-item">
+      <i class="bi bi-calendar-check"></i><span>List Rendez-vous</span>
+    </a>
+    <a routerLink="/configuration-rendezvous" class="mc-menu-item active">
+      <i class="bi bi-gear-fill"></i><span>Configuration</span>
+    </a>
+    
+    
+    
+    
+    <a [routerLink]="['/liste-patient']" class="mc-menu-item">
+      <i class="fa-solid fa-flask-vial"></i><span>Mes Patients</span>
+    </a>
+    <a routerLink="/ordonnance" class="mc-menu-item">
+      <i class="fa-solid fa-flask-vial"></i><span>Ordonnances</span>
+    </a>
+     <a routerLink="/list-analyse" class="mc-menu-item">
+      <i class="fa-solid fa-flask-vial"></i><span>Analyses</span>
+    </a>
+  </nav>
+
+  <main class="mc-main">
+    <div>
+      <h2 class="mc-page-title">Configuration des Rendez-vous</h2>
+      <p class="mc-page-subtitle">Gérez vos créneaux horaires et vos disponibilités</p>
+    </div>
+
+    <div *ngIf="errorMsg" class="mc-alert mc-alert-danger" role="alert">
+      <span><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMsg }}</span>
+      <button type="button" class="mc-alert-close" (click)="errorMsg = ''">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div *ngIf="successMsg" class="mc-alert mc-alert-success" role="alert">
+      <span><i class="bi bi-check-circle-fill me-2"></i>{{ successMsg }}</span>
+      <button type="button" class="mc-alert-close" (click)="successMsg = ''">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="mc-filter-section">
+      <div class="mc-filter-row">
+        <label class="mc-filter-label">
+          <i class="bi bi-calendar-event"></i>
+          Sélectionner une date
+        </label>
+        <input
+          type="date"
+          id="dateFiltre"
+          class="mc-filter-input"
+          [min]="minDate"
+          [(ngModel)]="dateFiltre"
+          (change)="onDateChange($event)"
+        >
+        <div class="mc-btn-group">
+          <button *ngIf="!journeeBloquee" class="mc-btn mc-btn-warning" (click)="bloquerJournee()">
+            <i class="bi bi-lock-fill"></i> Bloquer la journée
+          </button>
+          <button *ngIf="journeeBloquee" class="mc-btn mc-btn-success" (click)="debloquerJournee()">
+            <i class="bi bi-unlock-fill"></i> Débloquer la journée
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mc-table-wrap" *ngIf="creneaux.length > 0; else noCreneaux">
+      <table class="mc-table">
+        <thead>
+          <tr>
+            <th>Heure</th>
+            <th>Patient</th>
+            <th>Statut</th>
+            <th>Paiement</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let creneau of creneaux">
+
+            <!-- HEURE -->
+            <td>{{ creneau.dateHeure | date:'HH:mm' }}</td>
+
+            <!-- PATIENT -->
+            <td>
+              <ng-container *ngIf="creneau.patientId; else libre">
+                {{ creneau.nomPatient || 'Non attribué' }}
+                {{ creneau.prenomPatient || '' }}
+              </ng-container>
+              <ng-template #libre>
+                <span class="mc-badge mc-badge-libre">Libre</span>
+              </ng-template>
+            </td>
+
+            <!-- STATUT -->
+            <td>
+              <span
+                class="mc-badge"
+                [ngClass]="'mc-badge-' + (creneau.statutRendezVous | lowercase)">
+                {{ creneau.statutRendezVous }}
+              </span>
+            </td>
+
+            <!-- PAIEMENT -->
+            <td>
+              <ng-container *ngIf="creneau.statutRendezVous === StatutRendezVous.CONFIRME; else noPaiement">
+                <span class="mc-badge-paiement"
+                  [ngClass]="creneau.paye ? 'mc-badge-paye' : 'mc-badge-nonpaye'">
+                  <i class="fa-solid fa-credit-card"></i>
+                  {{ creneau.paye ? '✔ PAYÉ' : '✘ NON PAYÉ' }}
+                </span>
+              </ng-container>
+              <ng-template #noPaiement>
+                <span class="mc-badge-paiement mc-badge-na">—</span>
+              </ng-template>
+            </td>
+
+            <!-- ACTIONS -->
+            <td>
+              <!-- CONFIRMER -->
+              <button
+                *ngIf="creneau.statutRendezVous === StatutRendezVous.RESERVE"
+                class="mc-btn-sm mc-btn-success me-2"
+                (click)="confirmer(creneau)">
+                <i class="bi bi-check-circle-fill"></i> Confirmer
+              </button>
+ <!-- CONSULTATION VIDEO : uniquement si CONFIRME + PAYÉ -->
+<ng-container *ngIf="creneau.statutRendezVous === StatutRendezVous.CONFIRME && creneau.paye">
+  
+  <!-- Bouton actif si l'heure est arrivée -->
+  <button
+    *ngIf="isConsultationDisponible(creneau)"
+    class="mc-btn-sm mc-btn-video me-2"
+    (click)="ouvrirConsultation(creneau)">
+    <i class="bi bi-camera-video-fill"></i> Consultation
+  </button>
+
+  <!-- Bouton désactivé si trop tôt -->
+  <button
+    *ngIf="!isConsultationDisponible(creneau)"
+    class="mc-btn-sm mc-btn-video-disabled me-2"
+    (click)="ouvrirConsultation(creneau)">
+    <i class="bi bi-camera-video-off-fill"></i> Consultation
+    <span class="mc-btn-badge-heure">
+      {{ creneau.dateHeure | date:'HH:mm' }}
+    </span>
+  </button>
+
+</ng-container>
+              <!-- BLOQUER -->
+              <button
+                *ngIf="creneau.statutRendezVous !== StatutRendezVous.BLOQUER"
+                class="mc-btn-sm mc-btn-danger me-2"
+                (click)="bloquer(creneau)">
+                <i class="bi bi-lock-fill"></i> Bloquer
+              </button>
+
+              <!-- DÉBLOQUER -->
+              <button
+                *ngIf="creneau.statutRendezVous === StatutRendezVous.BLOQUER"
+                class="mc-btn-sm mc-btn-warning"
+                (click)="debloquer(creneau)">
+                <i class="bi bi-unlock-fill"></i> Débloquer
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #noCreneaux>
+      <div class="mc-empty">
+        <i class="bi bi-calendar-x"></i>
+        Aucun créneau disponible pour cette date.
+      </div>
+    </ng-template>
+  </main>
+</div>
+
+<app-footer></app-footer>

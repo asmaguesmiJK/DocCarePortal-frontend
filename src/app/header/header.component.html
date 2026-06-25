@@ -1,0 +1,282 @@
+<header class="th-header header-layout2">
+
+  <!-- HEADER TOP -->
+  <div class="header-top">
+    <div class="container">
+      <div class="row gy-2 justify-content-center justify-content-lg-between align-items-center">
+
+        <!-- Contact Info -->
+        <div class="col-auto">
+          <div class="header-links">
+            <ul>
+              <li>
+                <i class="fa-solid fa-envelope"></i>
+                <a href="mailto:contact@doccareportal.tn">contact@doccareportal.tn</a>
+              </li>
+              <li class="d-none d-lg-inline-block">
+                <i class="fa-solid fa-phone"></i>
+                <a href="tel:+21671234567">+216 71 234 567</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Urgences + Cloche -->
+        <div class="col-auto">
+          <div class="header-button d-flex align-items-center gap-2">
+
+            <!-- CLOCHE NOTIFICATION -->
+           <div class="dropdown notification-bell" #bellRef>
+  <a class="bell-trigger" (click)="toggleNotif()" role="button">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11
+           a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341
+           C7.67 6.165 6 8.388 6 11v3.159
+           c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1
+           a3 3 0 11-6 0v-1m6 0H9"/>
+    </svg>
+    <!-- badge : total rendez-vous + notifications -->
+    <span class="bell-badge"
+          *ngIf="(IsMedecinIn || IsPatientIn || IsPharmacierIn || IslaboratoireIn)
+                 && (unreadContacts?.length > 0 || unreadNotifications?.length > 0)">
+      {{ (unreadContacts?.length || 0) + (unreadNotifications?.length || 0) }}
+    </span>
+  </a>
+
+  <div class="notif-panel" [class.open]="notifOpen">
+
+    <!-- CAS 1 : non connecté -->
+    <ng-container *ngIf="!IsMedecinIn && !IsPatientIn
+                  && !IsPharmacierIn && !IslaboratoireIn">
+      <div class="notif-empty">
+        <p>Aucune notification</p>
+      </div>
+    </ng-container>
+
+    <!-- CAS 2 : connecté -->
+    <ng-container *ngIf="IsMedecinIn || IsPatientIn
+                  || IsPharmacierIn || IslaboratoireIn ">
+
+      <div class="notif-header">
+        <span class="notif-title">Notifications</span>
+        <span class="notif-count"
+              *ngIf="(unreadContacts?.length || 0) + (unreadNotifications?.length || 0) > 0">
+          {{ (unreadContacts?.length || 0) + (unreadNotifications?.length || 0) }}
+        </span>
+      </div>
+
+      <div class="notif-scroll">
+        <ul class="notif-list">
+
+          <li *ngIf="loading" class="notif-loading">
+            <span class="spinner"></span> Chargement...
+          </li>
+
+          <li *ngIf="!loading
+                     && unreadContacts?.length === 0
+                     && unreadNotifications?.length === 0"
+              class="notif-empty">
+            <p>Aucune nouvelle notification</p>
+          </li>
+
+          <!-- Rendez-vous (ancien système) -->
+          <li *ngFor="let rdv of unreadContacts"
+              class="notif-item"
+              [class.unread]="!rdv.isRead"
+              (click)="markAsRead(rdv.id!)">
+            <div class="notif-dot" *ngIf="!rdv.isRead"></div>
+            <div class="notif-body">
+              <p class="notif-statut">{{ rdv.statutRendezVous }}</p>
+              <small class="notif-time" *ngIf="rdv.date">
+                {{ rdv.date | date:'dd/MM/yyyy HH:mm' }}
+              </small>
+            </div>
+          </li>
+
+          <!-- Nouvelles notifications (analyse, radio, ordonnance…) -->
+          <li *ngFor="let notif of unreadNotifications"
+              class="notif-item"
+              [class.unread]="!notif.isRead"
+              (click)="markNotifAsRead(notif.id)">
+            <div class="notif-dot" *ngIf="!notif.isRead"></div>
+            <div class="notif-body">
+              <p class="notif-statut">{{ notif.message }}</p>
+              <small class="notif-time" *ngIf="notif.createdAt">
+                {{ notif.createdAt | date:'dd/MM/yyyy HH:mm' }}
+              </small>
+            </div>
+          </li>
+
+        </ul>
+      </div>
+
+      <div class="notif-footer"
+           *ngIf="!loading && ((unreadContacts?.length || 0) + (unreadNotifications?.length || 0)) > 0">
+        <button class="btn-mark-all" (click)="markAllAsRead(); markAllNotifAsRead()">
+          Tout marquer comme lu
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+               fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M5 13l4 4L19 7"/>
+          </svg>
+        </button>
+      </div>
+
+    </ng-container>
+  </div>
+</div>
+            <!-- FIN CLOCHE -->
+
+            <!-- BOUTON URGENCES -->
+            <a href="tel:+21698765432" class="th-btn">
+              <i class="fa-solid fa-phone-volume"></i>
+              Urgences 24/7
+            </a>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY MENU -->
+  <div class="sticky-wrapper">
+    <div class="container">
+      <div class="menu-area">
+        <div class="row align-items-center justify-content-between">
+
+          <!-- Logo -->
+          <div class="col-auto">
+            <div class="header-logo">
+              <a routerLink="/">
+                <img src="assets/img/logo4.png" alt="DocCarePortal"
+                     style="height: 80px; width: auto;"
+                     onerror="this.style.display='none'">
+              </a>
+            </div>
+          </div>
+
+          <!-- Menu Principal -->
+          <div class="col-auto">
+            <nav class="main-menu style2 d-none d-lg-inline-block">
+              <ul>
+
+                <li>
+                  <a routerLink="/" routerLinkActive="active"
+                     [routerLinkActiveOptions]="{exact: true}">Accueil</a>
+                </li>
+
+                <li>
+                  <a routerLink="/about" routerLinkActive="active">À Propos</a>
+                </li>
+
+                <li class="menu-item-has-children">
+                  <a routerLink="/doctors" routerLinkActive="active">Services</a>
+                  <ul class="sub-menu">
+                    <li><a routerLink="/listmedecin">Nos Médecins</a></li>
+                    <li><a routerLink="/listlaboratoire">Nos Laboratoires</a></li>
+                    <li><a routerLink="/listpharmacie">Nos Pharmacies</a></li>
+                  </ul>
+                </li>
+                <li class="menu-item-has-children" *ngIf="IsPatientIn">
+  <a routerLink="/espace-patient" routerLinkActive="active">Espace Patient</a>
+
+</li>  <!-- ← fermeture ici -->
+<li class="menu-item-has-children" *ngIf="IsPharmacierIn">
+  <a routerLink="/espace-pharmacie" routerLinkActive="active">Espace Pharmacie</a>
+
+</li> 
+
+
+                <li class="menu-item-has-children" *ngIf="IsMedecinIn">
+                  <a routerLink="/doctors" routerLinkActive="active">Espace Médecin</a>
+                  <ul class="sub-menu">
+                   
+                    <li><a routerLink="/medecin-rendezvous">Mes rendez-vous</a></li>
+                    <li><a routerLink="/confirmationrendezvous">Confirmations</a></li>
+                     <li><a routerLink="/liste-patient">Mes patients</a></li>
+                    <li><a routerLink="/ajouterordonnace">Ajouter ordonnance</a></li>
+                    <li><a routerLink="/ordonnance"> Les Ordonnances</a></li>
+                    <li><a routerLink="/ajouter-analyse">Ajouter analyse</a></li>
+                    <li><a routerLink="/list-analyse">Les analyses</a></li>
+                  </ul>
+                </li>
+                 
+
+
+
+
+
+
+
+
+
+
+
+
+ <li class="menu-item-has-children" *ngIf="IslaboratoireIn">
+                  <a routerLink="/espace-laboratoire" routerLinkActive="active">Espace Laboratoire</a>
+                  <ul class="sub-menu">
+                    
+                    <li><a routerLink="/espace-laboratoire">Les analyses</a></li>
+                    <li><a routerLink="/upload-resultat-labo">les radiographies</a></li>
+                  </ul>
+                </li>
+                <li>
+                  
+
+                  <a routerLink="/contact" routerLinkActive="active">Contact</a>
+                </li>
+
+                <li class="menu-item-has-children"
+                    *ngIf="!IsMedecinIn && !IsPatientIn
+                           && !IsPharmacierIn && !IslaboratoireIn ">
+                  <a href="#">Connexion</a>
+                  <ul class="sub-menu">
+                    <li><a routerLink="/login-patient">
+                      <i class="fa-solid fa-user me-2"></i>Espace Patient</a></li>
+                    <li><a routerLink="/login-medecin">
+                      <i class="fa-solid fa-user-doctor me-2"></i>Espace Médecin</a></li>
+                    <li><a routerLink="/login-pharmacie">
+                      <i class="fa-solid fa-prescription-bottle-medical me-2"></i>Espace Pharmacie</a></li>
+                    <li><a routerLink="/login-responsablelaboratoire">
+                      <i class="fa-solid fa-flask me-2"></i>Espace Laboratoire</a></li>
+                    
+                  </ul>
+                </li>
+
+                <li *ngIf="IsMedecinIn || IsPatientIn
+                           || IsPharmacierIn || IslaboratoireIn ">
+                  <a (click)="logout()" style="cursor:pointer;">Déconnexion</a>
+                </li>
+
+              </ul>
+            </nav>
+
+            <!-- Mobile Toggle -->
+            <div class="header-button d-inline-block d-lg-none">
+              <button type="button" class="th-menu-toggle">
+                <i class="far fa-bars"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- CTA Desktop -->
+          <div class="col-auto d-none d-xl-block">
+            <div class="header-button">
+              <a *ngIf="IsPatientIn" routerLink="/listmedecin" class="th-btn style2">
+                Prendre RDV <i class="fa-solid fa-calendar-days ms-2"></i>
+              </a>
+              
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>

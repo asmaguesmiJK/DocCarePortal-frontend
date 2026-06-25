@@ -1,0 +1,162 @@
+<app-header></app-header>
+<div class="mc-slider">
+  <div class="mc-slide" style="background-image: url('assets/img/rend.jpg');">
+    <div class="mc-slide-overlay"></div>
+    <div class="mc-slide-content">
+      <h1 class="mc-header-greeting">Bonjour, Dr. Médecin !</h1>
+      <p class="mc-header-sub">Bonne journée et bonne consultation</p>
+    </div>
+    <div class="mc-header-right">
+      <div class="mc-bell"><i class="bi bi-bell"></i></div>
+      <div class="mc-avatar"><i class="bi bi-person"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="prise-rendezvous container mt-4">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">
+            <i class="fas fa-calendar-plus me-2"></i>
+            Prendre un rendez-vous
+          </h3>
+        </div>
+
+        <div class="card-body">
+
+          <!-- Messages d'état -->
+          <div *ngIf="errorMsg" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {{ errorMsg }}
+            <button type="button" class="btn-close" (click)="errorMsg = ''"></button>
+          </div>
+
+          <div *ngIf="successMsg" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            {{ successMsg }}
+            <button type="button" class="btn-close" (click)="successMsg = ''"></button>
+          </div>
+
+          <!-- Sélection de la date -->
+          <div class="form-group mb-3">
+            <label for="date" class="form-label fw-bold">
+              <i class="fas fa-calendar me-2"></i>Date de consultation :
+            </label>
+            <input id="date" type="date" class="form-control"
+              [(ngModel)]="date" (change)="onDateChange()" [min]="minDate" />
+            <small class="form-text text-muted">
+              <i class="fas fa-info-circle me-1"></i>
+              Sélectionnez une date pour voir les créneaux disponibles
+            </small>
+          </div>
+
+          <!-- Loading -->
+          <div *ngIf="loading" class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Chargement...</span>
+            </div>
+            <p class="mt-2 text-muted">Chargement des créneaux disponibles...</p>
+          </div>
+
+          <!-- Liste des créneaux -->
+          <div *ngIf="!loading && creneaux.length > 0; else aucunCreneau">
+            <h4 class="mb-3">
+              <i class="fas fa-clock me-2"></i>
+              Créneaux disponibles
+            </h4>
+
+            <div class="row">
+              <div *ngFor="let c of creneaux" class="col-md-6 mb-3">
+                <div class="card h-100" [ngClass]="{
+                  'border-success':   estReserveParMoi(c),
+                  'border-warning':   estReserveParAutre(c),
+                  'border-secondary': c.statutRendezVous === 'CON',
+                  'border-primary':   estDisponible(c)
+                }">
+                  <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <h6 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        {{ c.dateHeure | date:'shortTime' }}
+                      </h6>
+
+                      <!-- Badge de statut — ✅ sans nom du patient -->
+                      <span class="badge" [ngClass]="{
+                        'bg-success':   estReserveParMoi(c),
+                        'bg-warning':   estReserveParAutre(c),
+                        'bg-secondary': c.statutRendezVous === 'CON',
+                        'bg-primary':   estDisponible(c)
+                      }">
+                        {{ getStatutText(c) }}
+                      </span>
+                    </div>
+
+                    <p class="card-text text-muted">
+                      {{ c.dateHeure | date:'fullDate' }}
+                    </p>
+
+                    <!-- ✅ Message non disponible SANS nom du patient -->
+                    <div *ngIf="estReserveParAutre(c)" class="alert alert-warning py-2 mb-2">
+                      <small>
+                        <i class="fas fa-lock me-1"></i>
+                        Ce créneau n'est plus disponible
+                      </small>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-grid gap-2">
+
+                      <!-- Bouton Réserver -->
+                      <button *ngIf="estDisponible(c)"
+                        class="btn btn-primary btn-sm"
+                        (click)="onReserverClick(c)"
+                        [disabled]="loading">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Réserver
+                      </button>
+
+                      <!-- Bouton Annuler -->
+                      <button *ngIf="estReserveParMoi(c)"
+                        class="btn btn-outline-danger btn-sm"
+                        (click)="annulerReservation(c)"
+                        [disabled]="loading">
+                        <i class="fas fa-times me-2"></i>
+                        Annuler
+                      </button>
+
+                      <!-- Bouton Visioconsultation -->
+                      <button *ngIf="c.modeConsultation === 'EN_LIGNE' && c.lienVisio && estMomentAppel(c.dateHeure)"
+                        class="btn btn-success btn-sm mt-1"
+                        (click)="joinCall(c.lienVisio)"
+                        [disabled]="loading">
+                        <i class="fas fa-video me-2"></i>
+                        Rejoindre la visioconsultation
+                      </button>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #aucunCreneau>
+            <div class="text-center py-4">
+              <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+              <p class="text-muted">Aucun créneau disponible pour cette date.</p>
+              <button class="btn btn-outline-primary" (click)="chargerCreneaux()">
+                <i class="fas fa-refresh me-2"></i>
+                Actualiser
+              </button>
+            </div>
+          </ng-template>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

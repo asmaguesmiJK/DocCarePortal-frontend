@@ -1,0 +1,218 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #e8f0f8 0%, #d4e4f7 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-wrapper {
+  display: flex;
+  width: 900px;
+  max-width: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  min-height: 500px;
+  position: relative;
+}
+
+.auth-form-container {
+  flex: 0 0 45%;
+  padding: 60px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 2;
+  background: #ffffff;
+}
+
+.auth-form-header {
+  margin-bottom: 35px;
+  text-align: center;
+}
+
+.auth-form-header h3 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a237e;
+  margin-bottom: 10px;
+}
+
+.auth-form-header p {
+  font-size: 14px;
+  color: #666;
+  font-weight: 400;
+}
+
+.login-form__group {
+  margin-bottom: 20px;
+}
+
+.login-form__label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.login-form__input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #333;
+  background: #fafafa;
+  transition: all 0.3s ease;
+}
+
+.login-form__input:focus {
+  outline: none;
+  border-color: #4a90d9;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+}
+
+.login-form__input::placeholder {
+  color: #999;
+}
+
+.login-form__row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.login-form__row--split {
+  justify-content: space-between;
+}
+
+.login-link {
+  color: #4a90d9;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.login-link:hover {
+  color: #1a237e;
+  text-decoration: underline;
+}
+
+.login-btn {
+  padding: 14px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: none;
+}
+
+.login-btn--primary {
+  background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(74, 144, 217, 0.3);
+}
+
+.login-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(74, 144, 217, 0.4);
+}
+
+.login-btn--block {
+  width: 100%;
+}
+
+.login-footer {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.login-footer p {
+  font-size: 13px;
+  color: #666;
+}
+
+/* SECTION ILLUSTRATION AVEC VAGUE */
+.pharmacy-illustration {
+  flex: 0 0 55%;
+  background: linear-gradient(180deg, #c5ddf5 0%, #a8c8ec 30%, #8bb8e8 60%, #6ba8e8 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* LA VAGUE BLANCHE - CURVED SHAPE */
+.pharmacy-illustration::before {
+  content: '';
+  position: absolute;
+  left: -80px;
+  top: -10%;
+  width: 160px;
+  height: 120%;
+  background: #ffffff;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+/* L'IMAGE */
+.pharmacy-illustration img {
+  width: 85%;
+  height: auto;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 10px 30px rgba(0,0,0,0.1));
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .auth-wrapper {
+    flex-direction: column;
+    width: 100%;
+    max-width: 400px;
+  }
+  
+  .auth-form-container {
+    flex: 1;
+    padding: 40px 30px;
+  }
+  
+  .pharmacy-illustration {
+    display: none;
+  }
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-form-container {
+  animation: fadeIn 0.6s ease-out;
+}

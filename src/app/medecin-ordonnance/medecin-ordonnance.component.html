@@ -1,0 +1,109 @@
+<app-header></app-header>
+
+<div class="d-flex">
+   <!-- Sidebar -->
+  <div class="sidebar__single p-3" style="width: 250px; min-height: 100vh; background-color: #f8f9fa;">
+    <h4 class="sidebar__title">Espace Patient</h4>
+    <ul class="sidebar__posts list-unstyled">
+      <li>
+        <a routerLink="/medecin-rendezvous">
+          <i class="bi bi-calendar-check"></i> List Rendez-vous
+        </a>
+      </li>
+      <li>
+        <a routerLink="/configuration-rendezvous">
+          <i class="bi bi-gear-fill"></i> Configuration Rendez-vous
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <i class="bi bi-camera-video"></i> Consultation en ligne
+        </a>
+      </li>
+      <li>
+        <a href="#">
+          <i class="fa-solid fa-message"></i> Messages
+        </a>
+      </li>
+      <li>
+        <a [routerLink]="['/medecin-ordonnance']">
+          <i class="fa-solid fa-file-prescription"></i> Ordonnances
+        </a>
+      </li>
+      <li>
+        <a [routerLink]="['/medecin-analyses']">
+          <i class="fa-solid fa-flask-vial"></i> Analyse
+        </a>
+      </li>
+    </ul>
+  </div>
+
+
+  <!-- Contenu principal -->
+  <div class="container mt-3 flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Mes Ordonnances</h3>
+      <button class="btn btn-primary" (click)="createNewOrdonnance()">
+        <i class="fas fa-plus"></i> Nouvelle Ordonnance
+      </button>
+    </div>
+
+    <div class="alert alert-info" *ngIf="message">{{ message }}</div>
+
+    <div class="row" *ngIf="ordonnances.length > 0">
+      <div class="col-md-6 mb-3" *ngFor="let ordonnance of ordonnances">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Ordonnance #{{ ordonnance.id }}</h5>
+            <p><strong>Patient:</strong> {{ ordonnance.patient?.nom }} {{ ordonnance.patient?.prenom }}</p>
+            <p><strong>Description:</strong> {{ ordonnance.fiche }}</p>
+            <p><strong>Date émission:</strong> {{ ordonnance.dateEmission | date:'shortDate' }}</p>
+            <p>
+              <strong>Statut:</strong> 
+              <span class="badge" [ngClass]="ordonnance.pharmacie ? 'bg-success' : 'bg-warning'">
+                {{ ordonnance.pharmacie ? 'Délivrée par ' + ordonnance.pharmacie.nom : 'En attente de pharmacie' }}
+              </span>
+            </p>
+            
+            <div class="btn-group" role="group">
+              <button class="btn btn-outline-primary btn-sm" (click)="downloadPDF(ordonnance)">
+                <i class="fas fa-download"></i> Télécharger
+              </button>
+              <button class="btn btn-outline-success btn-sm" 
+                      (click)="sendToPharmacy(ordonnance)"
+                      [disabled]="ordonnance.pharmacie">
+                <i class="fas fa-clinic-medical"></i> Envoyer à une pharmacie
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center" *ngIf="ordonnances.length === 0">
+      <p>Aucune ordonnance trouvée.</p>
+    </div>
+
+    <!-- Modal pour sélectionner pharmacie -->
+    <div class="modal fade" id="pharmacieModal" tabindex="-1" *ngIf="selectedOrdonnance">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Envoyer à une pharmacie</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p>Sélectionnez une pharmacie pour l'ordonnance #{{ selectedOrdonnance?.id }}</p>
+            <div class="list-group">
+              <button *ngFor="let ph of pharmacies" 
+                      class="list-group-item list-group-item-action"
+                      (click)="confirmSendToPharmacy(ph.id)">
+                {{ ph.nom }} - {{ ph.adresse }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

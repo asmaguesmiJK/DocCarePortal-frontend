@@ -1,0 +1,164 @@
+<app-header></app-header>
+
+<div class="mc-layout">
+  <!-- SLIDER HEADER -->
+  <div class="mc-slider">
+    <div class="mc-slide" style="background-image: url('assets/img/docotor.jpg');">
+      <div class="mc-slide-overlay"></div>
+
+      <div class="mc-slide-content">
+        <h1 class="mc-header-greeting">Mes Analyses</h1>
+        <p class="mc-header-sub">Consultez et gérez vos analyses médicales</p>
+      </div>
+
+      <div class="mc-header-right">
+        <div class="mc-bell">
+          <i class="bi bi-bell"></i>
+        </div>
+        <div class="mc-avatar">
+          <i class="bi bi-person"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+<nav class="mc-menu-bar">
+    <div class="mc-menu-logo">
+      <span class="mc-menu-logo-main">Doc</span>
+      <span class="mc-menu-logo-sub">care</span>
+      <span class="mc-menu-logo-sub">Portal</span>
+    </div>
+    <a routerLink="/medecin-rendezvous" class="mc-menu-item">
+      <i class="bi bi-calendar-check"></i><span>List Rendez-vous</span>
+    </a>
+    <a routerLink="/confirmationrendezvous" class="mc-menu-item">
+      <i class="bi bi-gear-fill"></i><span>Configuration</span>
+    </a>
+    <a routerLink="/liste-patient" class="mc-menu-item ">
+      <i class="fa-solid fa-user-injured"></i><span>Mes Patients</span>
+    </a>
+   
+     <a routerLink="/ordonnance" class="mc-menu-item ">
+      <i class="fa-solid fa-file-prescription"></i><span>Ordonnances</span>
+    </a>
+     <a routerLink="/list-analyse" class="mc-menu-item active">
+      <i class="fa-solid fa-flask-vial"></i><span>Analyses</span>
+    </a>
+  </nav>
+  <!-- CONTENU PRINCIPAL -->
+  <main class="mc-main">
+
+    <!-- Grid Analyses -->
+    <div class="mc-grid"
+         *ngIf="listeAnalyse && listeAnalyse.length > 0; else noAnalyses">
+
+      <div class="mc-ordonnance-card" *ngFor="let a of listeAnalyse">
+
+        <!-- Image -->
+        <div class="mc-card-image"></div>
+
+        <!-- Content -->
+        <div class="mc-card-content">
+
+          <!-- Meta -->
+          <div class="mc-card-meta">
+            <i class="fa-solid fa-flask"></i>
+            <span>Analyse médicale</span>
+          </div>
+
+          <!-- Title -->
+          <h2 class="mc-card-title">
+            <a href="#">
+              Analyse <span class="mc-card-number">#{{ a.id }}</span>
+            </a>
+          </h2>
+
+          <!-- Description -->
+          <p class="mc-card-desc">
+            {{ a.testMedecin }}
+          </p>
+
+          <!-- Button -->
+         <!-- Replace the button -->
+<a (click)="voirDetails(a)" class="mc-card-btn" style="cursor:pointer;">
+  Voir Détails
+  <i class="fa-light fa-arrow-right-long"></i>
+</a>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <ng-template #noAnalyses>
+      <div class="mc-empty">
+        <i class="bi bi-clipboard-data"></i>
+        <span>Aucune analyse disponible</span>
+      </div>
+    </ng-template>
+
+  </main>
+</div>
+<!-- MODAL DÉTAILS ANALYSE -->
+<div class="mc-modal-overlay" *ngIf="selectedAnalyse" (click)="fermerModal()">
+  <div class="mc-modal" (click)="$event.stopPropagation()">
+    <button class="mc-modal-close" (click)="fermerModal()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+    <div class="mc-modal-header">
+      <i class="bi bi-clipboard2-pulse-fill"></i>
+      <h2>Analyse <span>#{{ selectedAnalyse.id }}</span></h2>
+    </div>
+
+    <div class="mc-modal-body">
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="fa-solid fa-user-doctor"></i> Médecin</span>
+        <span class="mc-modal-value">
+          {{ selectedAnalyse.medecin?.nom }} {{ selectedAnalyse.medecin?.prenom }}
+        </span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="fa-solid fa-user"></i> Patient</span>
+        <span class="mc-modal-value">
+          {{ selectedAnalyse.patient?.nom }} {{ selectedAnalyse.patient?.prenom }}
+        </span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="fa-solid fa-flask"></i> Test Médecin</span>
+        <span class="mc-modal-value">{{ selectedAnalyse.testMedecin }}</span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="fa-solid fa-microscope"></i> Résultat Labo</span>
+        <span class="mc-modal-value">
+          {{ selectedAnalyse.testLabo || 'En attente des résultats' }}
+        </span>
+      </div>
+
+      <div class="mc-modal-row" *ngIf="selectedAnalyse.laboratoire">
+        <span class="mc-modal-label"><i class="fa-solid fa-building"></i> Laboratoire</span>
+        <span class="mc-modal-value">{{ selectedAnalyse.laboratoire?.nom }}</span>
+      </div>
+
+      <div class="mc-modal-row">
+        <span class="mc-modal-label"><i class="bi bi-info-circle"></i> Statut</span>
+        <span class="mc-modal-badge" [ngClass]="{
+          'mc-badge-pending': !selectedAnalyse.testLabo,
+          'mc-badge-done': !!selectedAnalyse.testLabo
+        }">
+          {{ selectedAnalyse.testLabo ? 'Résultat disponible' : 'En attente' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="mc-modal-footer">
+      <button class="mc-btn-pdf" (click)="service.generatePDF(selectedAnalyse)">
+        <i class="bi bi-file-earmark-pdf"></i> Télécharger PDF
+      </button>
+      <button class="mc-btn-close" (click)="fermerModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

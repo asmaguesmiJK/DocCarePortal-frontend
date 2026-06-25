@@ -1,0 +1,53 @@
+<!-- Bouton flottant (visible quand fermé) -->
+<!-- Bouton flottant (visible quand fermé) -->
+<div class="robot-wrapper" *ngIf="!isOpen">
+  <button class="chat-toggle-btn" (click)="toggleChat()">
+    <img src="assets/img/robot-icon.png" alt="chatbot" />
+    <span class="notif-badge" *ngIf="hasNewMessage">1</span>
+  </button>
+  <div class="robot-shadow"></div>
+</div>
+
+<!-- Widget chatbot (visible quand ouvert) -->
+<div class="chat-container" *ngIf="isOpen">
+
+  <div class="chat-header">
+    <div class="bot-avatar">
+      <img src="assets/img/robot-icon.png" alt="bot" />
+    </div>
+    <div class="header-info">
+      <span class="bot-name">DocCarePortal Chatbot</span>
+      <span class="bot-status">
+        <span class="dot"></span>En ligne
+      </span>
+    </div>
+    <button class="close-btn" (click)="toggleChat()">✕</button>
+  </div>
+
+  <div class="chat-body" #chatBody>
+    <div
+      *ngFor="let msg of messages"
+      class="message"
+      [ngClass]="msg.sender === 'user' ? 'user-message' : 'bot-message'">
+      {{ msg.text }}
+    </div>
+    <div *ngIf="loading" class="message bot-message typing">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="chat-footer">
+    <input
+      type="text"
+      [(ngModel)]="userInput"
+      (keyup.enter)="sendMessage()"
+      placeholder="اكتب سؤالك هنا..."
+    />
+    <button class="send-btn" (click)="sendMessage()">
+      <svg viewBox="0 0 24 24" fill="white" width="16" height="16">
+        <path d="M2 21L23 12 2 3v7l15 2-15 2v7z"/>
+      </svg>
+    </button>
+  </div>
+
+</div>
